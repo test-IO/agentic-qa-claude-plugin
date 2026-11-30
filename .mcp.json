@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "aqa": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/launch.cjs"
+      ],
+      "env": {
+        "AGENTIC_QA_URL": "${user_config.mcp_url}",
+        "AGENTIC_QA_HOME": "${CLAUDE_PLUGIN_DATA}"
+      }
+    }
+  }
+}

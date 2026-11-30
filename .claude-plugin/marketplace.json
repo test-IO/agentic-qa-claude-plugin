@@ -1,0 +1,23 @@
+{
+  "name": "agentic-qa",
+  "owner": {
+    "name": "Testinator"
+  },
+  "metadata": {
+    "description": "Agentic QA plugins for Claude"
+  },
+  "plugins": [
+    {
+      "name": "agentic-qa",
+      "source": "./",
+      "version": "0.2.0",
+      "description": "Connect Claude to any Agentic QA installation by its MCP URL, save several and switch between them",
+      "category": "testing",
+      "tags": [
+        "qa",
+        "testing",
+        "mcp"
+      ]
+    }
+  ]
+}

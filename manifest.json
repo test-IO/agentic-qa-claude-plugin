@@ -1,0 +1,77 @@
+{
+  "manifest_version": "0.3",
+  "name": "agentic-qa",
+  "display_name": "Agentic QA",
+  "version": "0.2.0",
+  "description": "Connect Claude to any Agentic QA installation by its MCP URL, save several and switch between them",
+  "long_description": "Saves the MCP URLs of your Agentic QA installations on this computer, signs you in to each one in the browser and lets Claude switch between them. The installation's own tools (projects, check suites, test sessions, findings) appear after sign-in. Sign-in tokens are stored in ~/.agentic-qa/credentials.json, readable only by you, and are sent only to the installation that issued them. Before uninstalling, ask Claude to sign out of Agentic QA so each installation revokes your sign-in.",
+  "author": {
+    "name": "Testinator"
+  },
+  "icon": "icon.png",
+  "keywords": [
+    "qa",
+    "testing",
+    "mcp",
+    "agentic-qa",
+    "testinator"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "dist/launch.cjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/dist/launch.cjs"
+      ],
+      "env": {
+        "AGENTIC_QA_URL": "${user_config.mcp_url}"
+      }
+    }
+  },
+  "user_config": {
+    "mcp_url": {
+      "type": "string",
+      "title": "Agentic QA Server URL",
+      "description": "Optional: leave empty to paste it to Claude later. In Agentic QA open the user menu (top right) > Connect AI Assistant and copy the Server URL; it ends in /mcp. It becomes your default installation, and you can ask Claude to add others.",
+      "required": false
+    }
+  },
+  "tools": [
+    {
+      "name": "list_instances",
+      "description": "List saved installations"
+    },
+    {
+      "name": "add_instance",
+      "description": "Save an installation by MCP URL and sign in"
+    },
+    {
+      "name": "use_instance",
+      "description": "Switch to another saved installation"
+    },
+    {
+      "name": "remove_instance",
+      "description": "Forget a saved installation"
+    },
+    {
+      "name": "sign_in",
+      "description": "Sign in again to an installation"
+    },
+    {
+      "name": "sign_out",
+      "description": "Sign out and revoke the sign-in at each installation"
+    }
+  ],
+  "tools_generated": true,
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=20"
+    }
+  }
+}
