@@ -1,6 +1,6 @@
 {
   "name": "agentic-qa-claude-plugin",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "Claude plugin and desktop extension that connects to any Agentic QA installation by URL",
@@ -14,7 +14,8 @@
     "check:version": "node scripts/check-version-bump.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@anthropic-ai/mcpb": "2.1.2",
