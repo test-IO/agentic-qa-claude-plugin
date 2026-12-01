@@ -9,7 +9,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { NotSignedInError, UnavailableError } from "./oauth";
 import { seedConfiguredInstance } from "./seed";
-import { LEGACY_CONFIG_DIR, moveLegacyState, Store, type Instance } from "./store";
+import { Store, type Instance } from "./store";
 import { Upstream, type SignInState } from "./upstream";
 import { defaultName, normalizeMcpUrl, uniqueName } from "./url";
 
@@ -629,12 +629,6 @@ server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
 });
 
 async function main(): Promise<void> {
-  try {
-    if (moveLegacyState(store.dir)) notices.push(`Saved installations and sign-ins were moved from ${LEGACY_CONFIG_DIR} to ${store.dir}.`);
-  } catch (error) {
-    notices.push(`Could not move saved installations from ${LEGACY_CONFIG_DIR}: ${errorMessage(error)}. Add them again with add_instance.`);
-  }
-
   const seeded = await seedConfiguredInstance(store, process.env).catch((error: unknown) => ({ error: errorMessage(error) }));
   if ("error" in seeded && seeded.error) {
     notices.push(

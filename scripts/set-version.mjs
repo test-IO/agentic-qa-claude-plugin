@@ -19,7 +19,7 @@ update("package-lock.json", (json) => {
   json.version = version;
   if (json.packages?.[""]) json.packages[""].version = version;
 });
-update(".claude-plugin/plugin.json", (json) => (json.version = version));
+update("plugins/agentic-qa/.claude-plugin/plugin.json", (json) => (json.version = version));
 update(".claude-plugin/marketplace.json", (json) => json.plugins.forEach((plugin) => (plugin.version = version)));
 update("manifest.json", (json) => (json.version = version));
 

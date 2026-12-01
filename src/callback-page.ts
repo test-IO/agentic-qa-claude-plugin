@@ -1,4 +1,8 @@
-import logo from "../assets/logo-128.png";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+let logoDataUrl: string | undefined;
+const logo = (): string => (logoDataUrl ??= `data:image/png;base64,${readFileSync(join(__dirname, "logo-128.png")).toString("base64")}`);
 
 export interface CallbackPage {
   ok: boolean;
@@ -33,7 +37,7 @@ export function callbackPage({ ok, name, host, error }: CallbackPage): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} · Agentic QA</title>
-<link rel="icon" href="${logo}">
+<link rel="icon" href="${logo()}">
 <style>
   :root {
     --bg: #f6f4ff;
@@ -108,7 +112,7 @@ export function callbackPage({ ok, name, host, error }: CallbackPage): string {
 </head>
 <body>
 <main>
-  <img class="logo" src="${logo}" alt="Agentic QA">
+  <img class="logo" src="${logo()}" alt="Agentic QA">
   <div class="badge" aria-hidden="true"><svg viewBox="0 0 24 24">${ok ? CHECK : CROSS}</svg></div>
   <h1>${title}</h1>
   <p>${body}</p>

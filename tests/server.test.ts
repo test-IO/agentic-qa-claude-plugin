@@ -8,7 +8,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { startFakeInstallation, type FakeInstallation } from "./fake-installation";
 
 const ROOT = join(__dirname, "..");
-const SERVER = join(ROOT, "dist", "launch.cjs");
+const SERVER = join(ROOT, "plugins", "agentic-qa", "dist", "launch.cjs");
 
 interface Session {
   client: Client;
@@ -81,11 +81,16 @@ describe("the MCP server", () => {
     writeFileSync(join(home, "data", "credentials.json"), JSON.stringify(credentials));
   };
 
-  const finishInBrowser = async (authorizeUrl: string) => {
+  const finishInBrowser = async (authorizeUrl: string): Promise<Response> => {
     const authorize = new URL(authorizeUrl);
     const callback = new URL(authorize.searchParams.get("redirect_uri") ?? "");
     callback.search = new URLSearchParams({ code: "code-1", state: authorize.searchParams.get("state") ?? "" }).toString();
-    await fetch(callback);
+    return fetch(callback);
+  };
+
+  const waitForBrowser = async (): Promise<string> => {
+    for (let attempt = 0; attempt < 50 && !existsSync(opened); attempt += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+    return readFileSync(opened, "utf8").trim();
   };
 
   describe("when the active installation stops answering", () => {
@@ -125,6 +130,16 @@ describe("the MCP server", () => {
       const client = await connect();
       await call(client, "add_instance", { url: fake.mcpUrl });
       expect(existsSync(opened)).toBe(false);
+    });
+  });
+
+  describe("when the browser comes back from sign-in", () => {
+    it("shows the signed-in page with the logo", async () => {
+      const client = await connect();
+      const adding = call(client, "add_instance", { url: fake.mcpUrl, name: "fake" });
+      const page = await finishInBrowser(await waitForBrowser());
+      await adding;
+      expect({ status: page.status, logo: (await page.text()).includes('src="data:image/png;base64,') }).toEqual({ status: 200, logo: true });
     });
   });
 
@@ -221,18 +236,6 @@ describe("the MCP server", () => {
       const client = await connect();
       await call(client, "sign_out", { name: "other" });
       expect([fake.revocations.length, other.revocations.length]).toEqual([0, 1]);
-    });
-  });
-
-  describe("when an earlier version saved state in ~/.testinator", () => {
-    beforeEach(() => {
-      mkdirSync(join(home, ".testinator"), { recursive: true });
-      writeFileSync(join(home, ".testinator", "instances.json"), JSON.stringify({ default: "fake", instances: [{ name: "fake", url: fake.mcpUrl }] }));
-    });
-
-    it("moves it into the plugin's data folder on start", async () => {
-      const client = await connect();
-      expect(await call(client, "list_instances")).toMatch(/^fake\s/m);
     });
   });
 });

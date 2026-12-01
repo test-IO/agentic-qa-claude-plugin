@@ -1,6 +1,6 @@
 ---
 name: agentic-qa
-description: This skill should be used when the user works with Agentic QA (Testinator) from Claude (projects, check suites, checks, test or game sessions, findings, the product wiki), asks to "connect to Agentic QA", "add an instance", "sign in", "switch to the other installation", "list my installations", "remove/forget an instance", "sign out" or "uninstall the plugin", or pastes an Agentic QA MCP URL.
+description: This skill should be used when the user works with Agentic QA from Claude (projects, check suites, checks, test or game sessions, findings, the product wiki), asks to "connect to Agentic QA", "add an instance", "sign in", "switch to the other installation", "list my installations", "remove/forget an instance", "sign out" or "uninstall the plugin", or pastes an Agentic QA MCP URL.
 ---
 
 # Agentic QA
@@ -21,7 +21,7 @@ The `agentic-qa` MCP server connects Claude to Agentic QA installations. Each ha
 
 ## Sign-in
 
-- `add_instance`, `use_instance` and `sign_in` open a browser window. Say so in the same message as the call; do not ask first.
+- `add_instance`, `use_instance` and `sign_in` open a browser window where the user signs in. Tell the user in the same message as the call; their request to connect is the go-ahead.
 - A result with a sign-in link: show the link. When the user says they are done, do what the result says, then continue with the original request.
 - The browser runs on another computer (SSH, a container): the page it ends on will not load. Ask the user to copy that page's address and call `sign_in` with it as `callback_url`.
 - Never ask for a password or token. Never make up an MCP URL or derive one from a host name, an IP address or the web app's address.

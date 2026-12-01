@@ -15,6 +15,5 @@ package-lock.json
 README.md
 *.mcpb
 *.map
-assets/
 .github/
 .gitattributes

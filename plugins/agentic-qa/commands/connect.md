@@ -11,7 +11,7 @@ If the agentic-qa tools (`list_instances`, `add_instance`) are not available at 
 2. If the first argument is a single word, call `use_instance` with it. If it answers "No instance named", show the saved names it lists and ask which one.
 3. With no arguments, call `list_instances`:
    - Nothing saved: show the steps it returns and ask the user to paste the Server URL.
-   - Active instance signed in with tools loaded: say which one is connected, name the other saved ones, and say a Server URL can be pasted to add another. Do not ask a question.
+   - Active instance signed in with tools loaded: say which one is connected, name the other saved ones, and say a Server URL can be pasted to add another. End the reply there.
    - Active instance not signed in: say a browser window will open and call `sign_in`.
 4. When the user sends a URL, call `add_instance` with it.
 

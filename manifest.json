@@ -2,27 +2,33 @@
   "manifest_version": "0.3",
   "name": "agentic-qa",
   "display_name": "Agentic QA",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Connect Claude to any Agentic QA installation by its MCP URL, save several and switch between them",
   "long_description": "Saves the MCP URLs of your Agentic QA installations on this computer, signs you in to each one in the browser and lets Claude switch between them. The installation's own tools (projects, check suites, test sessions, findings) appear after sign-in. Sign-in tokens are stored in ~/.agentic-qa/credentials.json, readable only by you, and are sent only to the installation that issued them. Before uninstalling, ask Claude to sign out of Agentic QA so each installation revokes your sign-in.",
   "author": {
-    "name": "Testinator"
+    "name": "Agentic QA",
+    "url": "https://github.com/test-IO/agentic-qa-claude-plugin"
   },
-  "icon": "icon.png",
+  "homepage": "https://github.com/test-IO/agentic-qa-claude-plugin/tree/main/plugins/agentic-qa",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/test-IO/agentic-qa-claude-plugin"
+  },
+  "license": "LicenseRef-Proprietary",
+  "icon": "plugins/agentic-qa/icon.png",
   "keywords": [
     "qa",
     "testing",
     "mcp",
-    "agentic-qa",
-    "testinator"
+    "agentic-qa"
   ],
   "server": {
     "type": "node",
-    "entry_point": "dist/launch.cjs",
+    "entry_point": "plugins/agentic-qa/dist/launch.cjs",
     "mcp_config": {
       "command": "node",
       "args": [
-        "${__dirname}/dist/launch.cjs"
+        "${__dirname}/plugins/agentic-qa/dist/launch.cjs"
       ],
       "env": {
         "AGENTIC_QA_URL": "${user_config.mcp_url}"

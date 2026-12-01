@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, utim
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { defaultConfigDir, moveLegacyState, Store, type Credentials } from "../src/store";
+import { defaultConfigDir, Store, type Credentials } from "../src/store";
 
 const credentials: Credentials = { clientId: "c", redirectUri: "http://127.0.0.1:53682/callback", accessToken: "a", refreshToken: "r", expiresAt: 1 };
 
@@ -174,41 +174,5 @@ describe("defaultConfigDir", () => {
 
   it("falls back to ~/.agentic-qa when the plugin data folder was not substituted", () => {
     expect(defaultConfigDir({ AGENTIC_QA_HOME: "${CLAUDE_PLUGIN_DATA}" })).toBe(join(homedir(), ".agentic-qa"));
-  });
-});
-
-describe("moveLegacyState", () => {
-  let root: string;
-  let legacy: string;
-  let target: string;
-
-  beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "agentic-qa-move-"));
-    legacy = join(root, ".testinator");
-    target = join(root, "data");
-    mkdirSync(legacy);
-    writeFileSync(join(legacy, "instances.json"), JSON.stringify({ default: "a", instances: [{ name: "a", url: "https://a/mcp" }] }));
-    writeFileSync(join(legacy, "credentials.json"), JSON.stringify({ "https://a/mcp": credentials }));
-  });
-
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
-
-  it("moves the saved instances and sign-ins into the new folder", () => {
-    moveLegacyState(target, legacy);
-    expect({ instances: new Store(target).instances(), signedIn: Boolean(new Store(target).credentials("https://a/mcp")) }).toEqual({
-      instances: [{ name: "a", url: "https://a/mcp" }],
-      signedIn: true,
-    });
-  });
-
-  it("removes the emptied old folder", () => {
-    moveLegacyState(target, legacy);
-    expect(existsSync(legacy)).toBe(false);
-  });
-
-  it("leaves the old folder alone when the new one already has state", () => {
-    mkdirSync(target);
-    writeFileSync(join(target, "instances.json"), JSON.stringify({ instances: [] }));
-    expect({ moved: moveLegacyState(target, legacy), kept: existsSync(join(legacy, "credentials.json")) }).toEqual({ moved: false, kept: true });
   });
 });

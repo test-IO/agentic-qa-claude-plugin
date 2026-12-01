@@ -1,20 +1,7 @@
 import { randomBytes } from "node:crypto";
-import {
-  chmodSync,
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  rmdirSync,
-  rmSync,
-  statSync,
-  utimesSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
 export interface Instance {
   name: string;
@@ -50,38 +37,9 @@ const RENAME_RETRIES = 5;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const blockFor = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
-const STATE_FILES = ["instances.json", "credentials.json"];
-
-export const LEGACY_CONFIG_DIR = join(homedir(), ".testinator");
-
 export function defaultConfigDir(env: NodeJS.ProcessEnv = process.env): string {
   const configured = env.AGENTIC_QA_HOME;
   return configured && !configured.includes("${") ? configured : join(homedir(), ".agentic-qa");
-}
-
-export function moveLegacyState(dir: string, legacyDir: string = LEGACY_CONFIG_DIR): boolean {
-  if (resolve(dir) === resolve(legacyDir)) return false;
-  if (STATE_FILES.some((file) => existsSync(join(dir, file)))) return false;
-  const present = STATE_FILES.filter((file) => existsSync(join(legacyDir, file)));
-  if (present.length === 0) return false;
-
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
-  for (const file of present) {
-    const from = join(legacyDir, file);
-    const to = join(dir, file);
-    try {
-      renameSync(from, to);
-    } catch (error) {
-      const code = (error as NodeJS.ErrnoException).code;
-      if (code === "ENOENT") continue;
-      if (code !== "EXDEV") throw error;
-      copyFileSync(from, to);
-      chmodSync(to, 0o600);
-      rmSync(from, { force: true });
-    }
-  }
-  if (readdirSync(legacyDir).length === 0) rmdirSync(legacyDir);
-  return true;
 }
 
 export function addInstanceTo(file: InstancesFile, instance: Instance, makeDefault: boolean): void {

@@ -2984,7 +2984,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve2.call(this, root, ref);
+      let _sch = resolve.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref];
         const { schemaId } = this.opts;
@@ -3011,7 +3011,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve2(root, ref) {
+    function resolve(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3875,7 +3875,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve2(baseURI, relativeURI, options) {
+    function resolve(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -4266,7 +4266,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve2,
+      resolve,
       resolveComponent,
       equal,
       serialize,
@@ -13117,7 +13117,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve2) => setTimeout(resolve2, pollInterval));
+        await new Promise((resolve) => setTimeout(resolve, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error2) {
@@ -13134,7 +13134,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve, reject) => {
       const earlyReject = (error2) => {
         reject(error2);
       };
@@ -13212,7 +13212,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve2(parseResult.data);
+            resolve(parseResult.data);
           }
         } catch (error2) {
           reject(error2);
@@ -13474,12 +13474,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve2, interval);
+      const timeoutId = setTimeout(resolve, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -14355,12 +14355,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve2) => {
+    return new Promise((resolve) => {
       const json = serializeMessage(message);
       if (this._stdout.write(json)) {
-        resolve2();
+        resolve();
       } else {
-        this._stdout.once("drain", resolve2);
+        this._stdout.once("drain", resolve);
       }
     });
   }
@@ -14371,10 +14371,11 @@ var import_node_child_process = require("node:child_process");
 var import_node_crypto = require("node:crypto");
 var import_node_http = require("node:http");
 
-// assets/logo-128.png
-var logo_128_default = "data:image/png;base64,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";
-
 // src/callback-page.ts
+var import_node_fs = require("node:fs");
+var import_node_path = require("node:path");
+var logoDataUrl;
+var logo = () => logoDataUrl ??= `data:image/png;base64,${(0, import_node_fs.readFileSync)((0, import_node_path.join)(__dirname, "logo-128.png")).toString("base64")}`;
 var escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 var CHECK = '<path d="M7 12.5l3.2 3.2L17 9" />';
 var CROSS = '<path d="M8 8l8 8M16 8l-8 8" />';
@@ -14394,7 +14395,7 @@ function callbackPage({ ok, name, host, error: error2 }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} \xB7 Agentic QA</title>
-<link rel="icon" href="${logo_128_default}">
+<link rel="icon" href="${logo()}">
 <style>
   :root {
     --bg: #f6f4ff;
@@ -14469,7 +14470,7 @@ function callbackPage({ ok, name, host, error: error2 }) {
 </head>
 <body>
 <main>
-  <img class="logo" src="${logo_128_default}" alt="Agentic QA">
+  <img class="logo" src="${logo()}" alt="Agentic QA">
   <div class="badge" aria-hidden="true"><svg viewBox="0 0 24 24">${ok ? CHECK : CROSS}</svg></div>
   <h1>${title}</h1>
   <p>${body}</p>
@@ -14704,10 +14705,10 @@ async function revoke(mcpUrl, credentials) {
   }
 }
 function listenOnLoopback(port) {
-  return new Promise((resolve2, reject) => {
+  return new Promise((resolve, reject) => {
     const server2 = (0, import_node_http.createServer)();
     server2.once("error", reject);
-    server2.listen(port, "127.0.0.1", () => resolve2({ server: server2, port: server2.address().port }));
+    server2.listen(port, "127.0.0.1", () => resolve({ server: server2, port: server2.address().port }));
   });
 }
 function openBrowser(url) {
@@ -14722,15 +14723,15 @@ function startLogin(mcpUrl, name) {
   const host = new URL(mcpUrl).host;
   let resolveUrl = noop;
   let rejectUrl = noop;
-  const authorizeUrl = new Promise((resolve2, reject) => {
-    resolveUrl = resolve2;
+  const authorizeUrl = new Promise((resolve, reject) => {
+    resolveUrl = resolve;
     rejectUrl = reject;
   });
   authorizeUrl.catch(noop);
   let resolveDone = noop;
   let rejectDone = noop;
-  const done = new Promise((resolve2, reject) => {
-    resolveDone = resolve2;
+  const done = new Promise((resolve, reject) => {
+    resolveDone = resolve;
     rejectDone = reject;
   });
   done.catch(noop);
@@ -14893,43 +14894,18 @@ async function seedConfiguredInstance(store2, env) {
 
 // src/store.ts
 var import_node_crypto2 = require("node:crypto");
-var import_node_fs = require("node:fs");
+var import_node_fs2 = require("node:fs");
 var import_node_os = require("node:os");
-var import_node_path = require("node:path");
+var import_node_path2 = require("node:path");
 var LOCK_WAIT_MS = 2e4;
 var LOCK_STALE_MS = 3e4;
 var LOCK_HEARTBEAT_MS = 5e3;
 var RENAME_RETRIES = 5;
-var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
+var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 var blockFor = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-var STATE_FILES = ["instances.json", "credentials.json"];
-var LEGACY_CONFIG_DIR = (0, import_node_path.join)((0, import_node_os.homedir)(), ".testinator");
 function defaultConfigDir(env = process.env) {
   const configured = env.AGENTIC_QA_HOME;
-  return configured && !configured.includes("${") ? configured : (0, import_node_path.join)((0, import_node_os.homedir)(), ".agentic-qa");
-}
-function moveLegacyState(dir, legacyDir = LEGACY_CONFIG_DIR) {
-  if ((0, import_node_path.resolve)(dir) === (0, import_node_path.resolve)(legacyDir)) return false;
-  if (STATE_FILES.some((file) => (0, import_node_fs.existsSync)((0, import_node_path.join)(dir, file)))) return false;
-  const present = STATE_FILES.filter((file) => (0, import_node_fs.existsSync)((0, import_node_path.join)(legacyDir, file)));
-  if (present.length === 0) return false;
-  (0, import_node_fs.mkdirSync)(dir, { recursive: true, mode: 448 });
-  for (const file of present) {
-    const from = (0, import_node_path.join)(legacyDir, file);
-    const to = (0, import_node_path.join)(dir, file);
-    try {
-      (0, import_node_fs.renameSync)(from, to);
-    } catch (error2) {
-      const code = error2.code;
-      if (code === "ENOENT") continue;
-      if (code !== "EXDEV") throw error2;
-      (0, import_node_fs.copyFileSync)(from, to);
-      (0, import_node_fs.chmodSync)(to, 384);
-      (0, import_node_fs.rmSync)(from, { force: true });
-    }
-  }
-  if ((0, import_node_fs.readdirSync)(legacyDir).length === 0) (0, import_node_fs.rmdirSync)(legacyDir);
-  return true;
+  return configured && !configured.includes("${") ? configured : (0, import_node_path2.join)((0, import_node_os.homedir)(), ".agentic-qa");
 }
 function addInstanceTo(file, instance, makeDefault) {
   const duplicate = file.instances.find((existing) => existing.url === instance.url && existing.name !== instance.name);
@@ -15015,14 +14991,14 @@ var Store = class {
     });
   }
   async withLock(work) {
-    (0, import_node_fs.mkdirSync)(this.dir, { recursive: true, mode: 448 });
-    const lock = (0, import_node_path.join)(this.dir, "state.lock");
+    (0, import_node_fs2.mkdirSync)(this.dir, { recursive: true, mode: 448 });
+    const lock = (0, import_node_path2.join)(this.dir, "state.lock");
     const owner = `${process.pid}:${(0, import_node_crypto2.randomBytes)(8).toString("hex")}`;
     const deadline = Date.now() + LOCK_WAIT_MS;
     for (; ; ) {
       try {
-        (0, import_node_fs.mkdirSync)(lock);
-        (0, import_node_fs.writeFileSync)((0, import_node_path.join)(lock, "owner"), owner);
+        (0, import_node_fs2.mkdirSync)(lock);
+        (0, import_node_fs2.writeFileSync)((0, import_node_path2.join)(lock, "owner"), owner);
         break;
       } catch (error2) {
         if (error2.code !== "EEXIST") throw error2;
@@ -15037,7 +15013,7 @@ var Store = class {
     const heartbeat = setInterval(() => {
       try {
         const now = /* @__PURE__ */ new Date();
-        (0, import_node_fs.utimesSync)(lock, now, now);
+        (0, import_node_fs2.utimesSync)(lock, now, now);
       } catch {
         return;
       }
@@ -15047,12 +15023,12 @@ var Store = class {
       return await work();
     } finally {
       clearInterval(heartbeat);
-      if (this.lockOwner(lock) === owner) (0, import_node_fs.rmSync)(lock, { recursive: true, force: true });
+      if (this.lockOwner(lock) === owner) (0, import_node_fs2.rmSync)(lock, { recursive: true, force: true });
     }
   }
   lockOwner(lock) {
     try {
-      return (0, import_node_fs.readFileSync)((0, import_node_path.join)(lock, "owner"), "utf8");
+      return (0, import_node_fs2.readFileSync)((0, import_node_path2.join)(lock, "owner"), "utf8");
     } catch {
       return void 0;
     }
@@ -15060,7 +15036,7 @@ var Store = class {
   isStale(lock) {
     let age;
     try {
-      age = Date.now() - (0, import_node_fs.statSync)(lock).mtimeMs;
+      age = Date.now() - (0, import_node_fs2.statSync)(lock).mtimeMs;
     } catch {
       return false;
     }
@@ -15077,8 +15053,8 @@ var Store = class {
   breakLock(lock) {
     const grave = `${lock}.stale-${(0, import_node_crypto2.randomBytes)(4).toString("hex")}`;
     try {
-      (0, import_node_fs.renameSync)(lock, grave);
-      (0, import_node_fs.rmSync)(grave, { recursive: true, force: true });
+      (0, import_node_fs2.renameSync)(lock, grave);
+      (0, import_node_fs2.rmSync)(grave, { recursive: true, force: true });
     } catch {
       return;
     }
@@ -15091,14 +15067,14 @@ var Store = class {
     return this.read("credentials.json", {});
   }
   read(name, fallback) {
-    const path = (0, import_node_path.join)(this.dir, name);
-    if (!(0, import_node_fs.existsSync)(path)) return fallback;
+    const path = (0, import_node_path2.join)(this.dir, name);
+    if (!(0, import_node_fs2.existsSync)(path)) return fallback;
     try {
-      return JSON.parse((0, import_node_fs.readFileSync)(path, "utf8"));
+      return JSON.parse((0, import_node_fs2.readFileSync)(path, "utf8"));
     } catch {
       const moved = `${path}.corrupt-${Date.now()}`;
       try {
-        (0, import_node_fs.renameSync)(path, moved);
+        (0, import_node_fs2.renameSync)(path, moved);
         this.pendingWarnings.push(`${name} could not be read and was moved to ${moved}; what it held has to be added again.`);
       } catch {
         this.pendingWarnings.push(`${name} could not be read.`);
@@ -15107,19 +15083,19 @@ var Store = class {
     }
   }
   write(name, value) {
-    (0, import_node_fs.mkdirSync)(this.dir, { recursive: true, mode: 448 });
-    const path = (0, import_node_path.join)(this.dir, name);
+    (0, import_node_fs2.mkdirSync)(this.dir, { recursive: true, mode: 448 });
+    const path = (0, import_node_path2.join)(this.dir, name);
     const temp = `${path}.${process.pid}.${(0, import_node_crypto2.randomBytes)(4).toString("hex")}.tmp`;
-    (0, import_node_fs.writeFileSync)(temp, JSON.stringify(value, null, 2), { mode: 384 });
-    (0, import_node_fs.chmodSync)(temp, 384);
+    (0, import_node_fs2.writeFileSync)(temp, JSON.stringify(value, null, 2), { mode: 384 });
+    (0, import_node_fs2.chmodSync)(temp, 384);
     for (let attempt = 0; ; attempt += 1) {
       try {
-        (0, import_node_fs.renameSync)(temp, path);
+        (0, import_node_fs2.renameSync)(temp, path);
         return;
       } catch (error2) {
         const code = error2.code;
         if (attempt >= RENAME_RETRIES || !["EPERM", "EBUSY", "EACCES"].includes(code ?? "")) {
-          (0, import_node_fs.rmSync)(temp, { force: true });
+          (0, import_node_fs2.rmSync)(temp, { force: true });
           throw error2;
         }
         blockFor(50 * (attempt + 1));
@@ -15133,7 +15109,7 @@ var EXPIRY_MARGIN_MS = 3e4;
 var LIST_TIMEOUT_MS = 15e3;
 var CALL_TIMEOUT_MS = 12e4;
 var HEADERS = { "content-type": "application/json", accept: "application/json, text/event-stream" };
-var sleep2 = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
+var sleep2 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 var noop2 = () => void 0;
 function parseBody(contentType, text2, id) {
   if (!contentType.includes("text/event-stream")) return JSON.parse(text2);
@@ -15317,12 +15293,12 @@ var lastListed = "";
 var activeName;
 var switches = 0;
 var server = new Server(
-  { name: "agentic-qa", version: "0.2.0" },
+  { name: "agentic-qa", version: "0.2.1" },
   { capabilities: { tools: { listChanged: true } }, instructions: INSTRUCTIONS }
 );
 var text = (message, isError = false) => ({ content: [{ type: "text", text: message }], isError });
 var errorMessage = (error2) => error2 instanceof Error ? error2.message : String(error2);
-var sleep3 = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
+var sleep3 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 var nameProperty = { type: "string", description: "The instance name, as shown by list_instances." };
 var ALWAYS_LOAD = { "anthropic/alwaysLoad": true };
 var managementToolDefinitions = [
@@ -15797,11 +15773,6 @@ server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
   }
 });
 async function main() {
-  try {
-    if (moveLegacyState(store.dir)) notices.push(`Saved installations and sign-ins were moved from ${LEGACY_CONFIG_DIR} to ${store.dir}.`);
-  } catch (error2) {
-    notices.push(`Could not move saved installations from ${LEGACY_CONFIG_DIR}: ${errorMessage(error2)}. Add them again with add_instance.`);
-  }
   const seeded = await seedConfiguredInstance(store, process.env).catch((error2) => ({ error: errorMessage(error2) }));
   if ("error" in seeded && seeded.error) {
     notices.push(

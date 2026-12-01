@@ -1,7 +1,8 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-const SHIPPED = ["dist/", "commands/", "skills/", ".mcp.json", ".claude-plugin/", "manifest.json", "icon.png"];
+const PLUGIN = "plugins/agentic-qa/.claude-plugin/plugin.json";
+const SHIPPED = ["plugins/agentic-qa/", ".claude-plugin/", "manifest.json"];
 const run = (command) => execSync(command, { encoding: "utf8" }).trim();
 
 const tags = run("git tag --list 'v*' --sort=-v:refname").split("\n").filter(Boolean);
@@ -12,7 +13,7 @@ if (tags.length === 0) {
 
 const lastTag = tags[0];
 const changed = run(`git diff --name-only ${lastTag} -- ${SHIPPED.join(" ")}`);
-const version = JSON.parse(readFileSync(".claude-plugin/plugin.json", "utf8")).version;
+const version = JSON.parse(readFileSync(PLUGIN, "utf8")).version;
 
 if (changed && `v${version}` === lastTag) {
   console.error(`These files changed since ${lastTag}, but the version is still ${version}:\n${changed}`);

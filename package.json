@@ -1,6 +1,6 @@
 {
   "name": "agentic-qa-claude-plugin",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "Claude plugin and desktop extension that connects to any Agentic QA installation by URL",
@@ -8,7 +8,7 @@
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check:dist": "npm run build && git diff --exit-code -- dist/",
+    "check:dist": "npm run build && git diff --exit-code -- plugins/agentic-qa/dist/",
     "set-version": "node scripts/set-version.mjs",
     "pack:mcpb": "npm run build && mcpb pack . agentic-qa.mcpb",
     "check:version": "node scripts/check-version-bump.mjs"
@@ -26,11 +26,11 @@
   "engines": {
     "node": ">=20"
   },
+  "license": "LicenseRef-Proprietary",
   "keywords": [
     "qa",
     "testing",
     "mcp",
-    "agentic-qa",
-    "testinator"
+    "agentic-qa"
   ]
 }
