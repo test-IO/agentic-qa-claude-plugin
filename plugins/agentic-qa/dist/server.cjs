@@ -17966,7 +17966,7 @@ var lastListed = "";
 var activeName;
 var switches = 0;
 var server = new Server(
-  { name: "agentic-qa", version: "0.2.3" },
+  { name: "agentic-qa", version: "0.2.4" },
   { capabilities: { tools: { listChanged: true } }, instructions: INSTRUCTIONS }
 );
 var text = (message, isError = false) => ({ content: [{ type: "text", text: message }], isError });
