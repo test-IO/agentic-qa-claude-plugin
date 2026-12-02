@@ -30,7 +30,7 @@ npm run pack:mcpb
 claude plugin validate plugins/agentic-qa
 ```
 
-Releases: push a `v<version>` tag; CI builds `agentic-qa.mcpb` and attaches it to a GitHub release. Users installed from the marketplace only receive a change when the version changes.
+Releases: raise the version with `npm run set-version` and push to `main`. Once the tests pass, CI tags `v<version>`, builds `agentic-qa.mcpb` and attaches it to a GitHub release; a version that already has a tag is skipped. Users installed from the marketplace only receive a change when the version changes.
 
 Local testing against a development stack: plain `http://` is accepted for `localhost` and `127.0.0.1`, so `localhost:3004` works as a URL. `AGENTIC_QA_HOME` sets the state folder when you run `plugins/agentic-qa/dist/launch.cjs` yourself; the Claude Code plugin sets it to its data folder.
 

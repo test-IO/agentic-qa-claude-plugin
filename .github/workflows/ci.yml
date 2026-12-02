@@ -24,3 +24,32 @@ jobs:
       - name: Shipped changes come with a new version
         run: node scripts/check-version-bump.mjs
       - run: npx mcpb validate manifest.json
+
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Release the plugin version unless it already has a tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./plugins/agentic-qa/.claude-plugin/plugin.json').version")"
+          if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+            echo "${tag} is already released."
+            exit 0
+          fi
+          npm run pack:mcpb
+          gh release create "${tag}" agentic-qa.mcpb --target "${GITHUB_SHA}" --title "${tag}" --generate-notes
