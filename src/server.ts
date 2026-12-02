@@ -22,8 +22,8 @@ const RETRY_DELAYS_MS = [30_000, 60_000, 120_000];
 const TIMED_OUT = Symbol("timed out");
 
 const WHERE_TO_FIND_URL =
-  "To find the URL: open the Agentic QA installation in the browser and sign in, open the user menu at the top right, choose Connect AI Assistant and copy the Server URL at the top (it usually ends in /mcp). " +
-  "Only the URL is needed, not the setup steps on that page. On installations without that menu item, an administrator finds it under Admin: Settings > Connect AI Assistant.";
+  "To find the URL: open the Agentic QA installation in the browser and sign in, open the user menu at the top right, choose User Settings, open the Connect AI Assistant tab and copy the Server URL at the top (it usually ends in /mcp). " +
+  "Only the URL is needed, not the setup steps on that tab.";
 
 const INSTRUCTIONS = [
   "This server connects Claude to Agentic QA installations. Each installation has its own MCP URL and its own sign-in; the saved URLs live on this computer. The installation's own tools appear once the active instance is signed in.",

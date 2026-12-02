@@ -21,7 +21,7 @@ Both ask for an optional Server URL during installation. Leave it empty to give 
 
 ## Find the Server URL
 
-In your Agentic QA installation, open the user menu at the top right, choose **Connect AI Assistant** and copy the **Server URL** at the top. Only the URL is needed, not the setup steps on that page. On installations without that menu item, an administrator finds it under Admin: Settings > Connect AI Assistant.
+In your Agentic QA installation, open the user menu at the top right, choose **User Settings**, open the **Connect AI Assistant** tab and copy the **Server URL** at the top. Only the URL is needed, not the setup steps on that tab.
 
 ## Use
 

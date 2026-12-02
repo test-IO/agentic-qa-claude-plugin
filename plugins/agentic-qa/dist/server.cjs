@@ -17941,7 +17941,7 @@ var TOOL_LIST_WAIT_MS = 3e3;
 var TOOL_CACHE_MS = 3e4;
 var RETRY_DELAYS_MS = [3e4, 6e4, 12e4];
 var TIMED_OUT = /* @__PURE__ */ Symbol("timed out");
-var WHERE_TO_FIND_URL = "To find the URL: open the Agentic QA installation in the browser and sign in, open the user menu at the top right, choose Connect AI Assistant and copy the Server URL at the top (it usually ends in /mcp). Only the URL is needed, not the setup steps on that page. On installations without that menu item, an administrator finds it under Admin: Settings > Connect AI Assistant.";
+var WHERE_TO_FIND_URL = "To find the URL: open the Agentic QA installation in the browser and sign in, open the user menu at the top right, choose User Settings, open the Connect AI Assistant tab and copy the Server URL at the top (it usually ends in /mcp). Only the URL is needed, not the setup steps on that tab.";
 var INSTRUCTIONS = [
   "This server connects Claude to Agentic QA installations. Each installation has its own MCP URL and its own sign-in; the saved URLs live on this computer. The installation's own tools appear once the active instance is signed in.",
   `When you need an MCP URL from the user, for the first installation or another one, tell them where to find it and ask them to paste it. ${WHERE_TO_FIND_URL} Pass what they paste to add_instance unchanged; never make up a URL or derive one from a host name, IP address or the web app's address.`,
@@ -17966,7 +17966,7 @@ var lastListed = "";
 var activeName;
 var switches = 0;
 var server = new Server(
-  { name: "agentic-qa", version: "0.2.2" },
+  { name: "agentic-qa", version: "0.2.3" },
   { capabilities: { tools: { listChanged: true } }, instructions: INSTRUCTIONS }
 );
 var text = (message, isError = false) => ({ content: [{ type: "text", text: message }], isError });
