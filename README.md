@@ -14,6 +14,7 @@ The `agentic-qa` plugin marketplace, and the source of the Agentic QA plugin for
 | `plugins/agentic-qa/` | The plugin Claude installs: manifest, MCP server entry, commands, skill, and the built server in `dist/`. Nothing else in the repository is shipped to Claude Code. |
 | `.claude-plugin/marketplace.json` | The marketplace that lists the plugin |
 | `manifest.json` | The Claude Desktop extension (`.mcpb`); it runs the same `plugins/agentic-qa/dist/` |
+| `agentic-qa.zip` (release asset) | `plugins/agentic-qa/` as committed, for Claude's Upload plugin |
 | `src/`, `tests/`, `build.mjs`, `scripts/` | Sources, tests, build and release scripts |
 
 ## Develop
@@ -27,10 +28,11 @@ npm test
 npm run set-version -- 0.3.0   # bumps package.json, the lock file, plugin.json, marketplace.json and manifest.json, then rebuilds
 npm run check:version  # fails if shipped files changed since the last v* tag without a version bump
 npm run pack:mcpb
+npm run pack:plugin    # zips plugins/agentic-qa/ as committed at HEAD into agentic-qa.zip
 claude plugin validate plugins/agentic-qa
 ```
 
-Releases: raise the version with `npm run set-version` and push to `main`. Once the tests pass, CI tags `v<version>`, builds `agentic-qa.mcpb` and attaches it to a GitHub release; a version that already has a tag is skipped. Users installed from the marketplace only receive a change when the version changes.
+Releases: raise the version with `npm run set-version` and push to `main`. Once the tests pass, CI tags `v<version>`, builds `agentic-qa.mcpb` and `agentic-qa.zip` and attaches both to a GitHub release; a version that already has a tag is skipped. Users installed from the marketplace only receive a change when the version changes.
 
 Local testing against a development stack: plain `http://` is accepted for `localhost` and `127.0.0.1`, so `localhost:3004` works as a URL. `AGENTIC_QA_HOME` sets the state folder when you run `plugins/agentic-qa/dist/launch.cjs` yourself; the Claude Code plugin sets it to its data folder.
 

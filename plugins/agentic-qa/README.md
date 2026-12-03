@@ -15,9 +15,11 @@ Choose **Install for you (user scope)**: your installations and sign-ins are you
 
 Then restart Claude Code.
 
-**Claude Desktop** — download `agentic-qa.mcpb` from the latest release and open it. Desktop includes Node.js.
+**Claude Desktop and Claude.ai** — open Customize > Plugins, click Add, choose Add marketplace > Add from a repository and enter `test-IO/agentic-qa-claude-plugin`, then install Agentic QA from the Discover tab. To install from a file instead, download `agentic-qa.zip` from the latest release and choose Add > Upload plugin; it is not tied to the marketplace, so a new version means uploading the newer zip. The plugin's tools run on your computer, so use them in Cowork or Claude Code, not in the Chat tab.
 
-Both ask for an optional Server URL during installation. Leave it empty to give it to Claude later.
+**Claude Desktop extension only** — download `agentic-qa.mcpb` from the latest release and open it. Desktop includes Node.js. It adds the tools without the skill and the `/agentic-qa:` commands.
+
+Claude Code and the extension ask for an optional Server URL during installation. Leave it empty to give it to Claude later.
 
 ## Find the Server URL
 
@@ -57,14 +59,15 @@ The configured URL is added once. Removing it with `remove_instance` keeps it re
 ## Update
 
 - Claude Code: `/plugin marketplace update agentic-qa`, then `/plugin update agentic-qa@agentic-qa`, then restart. Third-party marketplaces do not update automatically unless you turn that on in `/plugin`.
-- Claude Desktop: open the newer `agentic-qa.mcpb`.
+- Claude Desktop and Claude.ai plugin: Check for updates on the marketplace under Customize > Plugins, or upload the newer `agentic-qa.zip`.
+- Claude Desktop extension: open the newer `agentic-qa.mcpb`.
 
 ## Uninstall
 
 Uninstalling cannot reach your installations, so sign out first: run `/agentic-qa:sign-out` or ask Claude to sign out of Agentic QA. Each installation then revokes your sign-in.
 
 - Claude Code: `/plugin uninstall agentic-qa@agentic-qa` (and `/plugin marketplace remove agentic-qa`). Uninstalling from the last scope it is installed at also deletes the saved installations and sign-ins, unless you pass `--keep-data`.
-- Claude Desktop: Settings > Extensions > Agentic QA > Uninstall, then delete the `~/.agentic-qa` folder.
+- Claude Desktop extension: Settings > Extensions > Agentic QA > Uninstall, then delete the `~/.agentic-qa` folder.
 
 If you uninstall without signing out, each sign-in still expires at its installation after 30 days without use.
 

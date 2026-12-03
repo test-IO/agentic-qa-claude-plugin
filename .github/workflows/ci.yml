@@ -24,6 +24,8 @@ jobs:
       - name: Shipped changes come with a new version
         run: node scripts/check-version-bump.mjs
       - run: npx mcpb validate manifest.json
+      - name: The plugin archive has the manifest at its root
+        run: npm run pack:plugin && unzip -l agentic-qa.zip | grep -q ' .claude-plugin/plugin.json$'
 
   release:
     needs: test
@@ -52,4 +54,5 @@ jobs:
             exit 0
           fi
           npm run pack:mcpb
-          gh release create "${tag}" agentic-qa.mcpb --target "${GITHUB_SHA}" --title "${tag}" --generate-notes
+          npm run pack:plugin
+          gh release create "${tag}" agentic-qa.mcpb agentic-qa.zip --target "${GITHUB_SHA}" --title "${tag}" --generate-notes
