@@ -10,7 +10,8 @@ const LOGIN_TIMEOUT_MS = 10 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10_000;
 const TOKEN_TIMEOUT_MS = 15_000;
 const REVOKE_TIMEOUT_MS = 5_000;
-const CLIENT_NAME = "Agentic QA for Claude";
+// Pre-registered on every installation (MCP authorization spec: a client's own registration comes first)
+export const CLIENT_ID = "agentic-qa-plugin";
 const JSON_HEADERS = { "content-type": "application/json", accept: "application/json, text/event-stream" };
 const FORM_HEADERS = { "content-type": "application/x-www-form-urlencoded", accept: "application/json" };
 
@@ -38,7 +39,6 @@ export interface AuthServer {
   issuer?: string;
   authorization_endpoint: string;
   token_endpoint: string;
-  registration_endpoint?: string;
   revocation_endpoint?: string;
 }
 
@@ -196,7 +196,7 @@ function checkAuthServer(server: AuthServer, issuer: string): void {
     throw new Error(`The sign-in service ${host} describes itself as ${server.issuer ?? "nothing"}; refusing to sign in there`);
   }
   const origin = new URL(issuer).origin;
-  const endpoints = [server.authorization_endpoint, server.token_endpoint, server.registration_endpoint, server.revocation_endpoint];
+  const endpoints = [server.authorization_endpoint, server.token_endpoint, server.revocation_endpoint];
   if (!server.authorization_endpoint || !server.token_endpoint) throw new Error(`The sign-in service ${host} publishes no sign-in endpoints`);
   for (const endpoint of endpoints) {
     if (endpoint === undefined) continue;
@@ -210,22 +210,6 @@ function checkAuthServer(server: AuthServer, issuer: string): void {
       throw new Error(`The sign-in service ${host} sends sign-in to another site (${parsed.origin}); refusing to sign in there`);
     }
   }
-}
-
-async function register(server: AuthServer, redirectUri: string): Promise<string> {
-  if (!server.registration_endpoint) throw new Error("The installation does not allow client registration");
-  const registered = await fetchJson<{ client_id: string }>(server.registration_endpoint, {
-    method: "POST",
-    headers: JSON_HEADERS,
-    body: JSON.stringify({
-      client_name: CLIENT_NAME,
-      redirect_uris: [redirectUri],
-      grant_types: ["authorization_code", "refresh_token"],
-      response_types: ["code"],
-      token_endpoint_auth_method: "none",
-    }),
-  });
-  return registered.client_id;
 }
 
 function toCredentials(response: TokenResponse, issuer: string, clientId: string, redirectUri: string, previous?: Credentials): Credentials {
@@ -416,7 +400,7 @@ export function startLogin(mcpUrl: string, name: string): LoginAttempt {
       );
     });
 
-    const clientId = await register(authServer, redirectUri);
+    const clientId = CLIENT_ID;
     const verifier = randomBytes(32).toString("base64url");
     expectedState = randomBytes(16).toString("base64url");
 

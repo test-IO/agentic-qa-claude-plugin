@@ -17205,7 +17205,7 @@ var LOGIN_TIMEOUT_MS = 10 * 60 * 1e3;
 var REQUEST_TIMEOUT_MS = 1e4;
 var TOKEN_TIMEOUT_MS = 15e3;
 var REVOKE_TIMEOUT_MS = 5e3;
-var CLIENT_NAME = "Agentic QA for Claude";
+var CLIENT_ID = "agentic-qa-plugin";
 var JSON_HEADERS = { "content-type": "application/json", accept: "application/json, text/event-stream" };
 var FORM_HEADERS = { "content-type": "application/x-www-form-urlencoded", accept: "application/json" };
 var NotSignedInError = class extends Error {
@@ -17338,7 +17338,7 @@ function checkAuthServer(server2, issuer) {
     throw new Error(`The sign-in service ${host} describes itself as ${server2.issuer ?? "nothing"}; refusing to sign in there`);
   }
   const origin = new URL(issuer).origin;
-  const endpoints = [server2.authorization_endpoint, server2.token_endpoint, server2.registration_endpoint, server2.revocation_endpoint];
+  const endpoints = [server2.authorization_endpoint, server2.token_endpoint, server2.revocation_endpoint];
   if (!server2.authorization_endpoint || !server2.token_endpoint) throw new Error(`The sign-in service ${host} publishes no sign-in endpoints`);
   for (const endpoint of endpoints) {
     if (endpoint === void 0) continue;
@@ -17352,21 +17352,6 @@ function checkAuthServer(server2, issuer) {
       throw new Error(`The sign-in service ${host} sends sign-in to another site (${parsed.origin}); refusing to sign in there`);
     }
   }
-}
-async function register(server2, redirectUri) {
-  if (!server2.registration_endpoint) throw new Error("The installation does not allow client registration");
-  const registered = await fetchJson(server2.registration_endpoint, {
-    method: "POST",
-    headers: JSON_HEADERS,
-    body: JSON.stringify({
-      client_name: CLIENT_NAME,
-      redirect_uris: [redirectUri],
-      grant_types: ["authorization_code", "refresh_token"],
-      response_types: ["code"],
-      token_endpoint_auth_method: "none"
-    })
-  });
-  return registered.client_id;
 }
 function toCredentials(response, issuer, clientId, redirectUri, previous) {
   return {
@@ -17535,7 +17520,7 @@ function startLogin(mcpUrl, name) {
         () => response.writeHead(500, { connection: "close" }).end()
       );
     });
-    const clientId = await register(authServer, redirectUri);
+    const clientId = CLIENT_ID;
     const verifier = (0, import_node_crypto.randomBytes)(32).toString("base64url");
     expectedState = (0, import_node_crypto.randomBytes)(16).toString("base64url");
     const authorize = new URL(authServer.authorization_endpoint);
@@ -18027,7 +18012,7 @@ var lastListed = "";
 var activeName;
 var switches = 0;
 var server = new Server(
-  { name: "agentic-qa", version: "0.2.6" },
+  { name: "agentic-qa", version: "0.2.7" },
   { capabilities: { tools: { listChanged: true } }, instructions: INSTRUCTIONS }
 );
 var text = (message, isError = false) => ({ content: [{ type: "text", text: message }], isError });

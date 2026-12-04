@@ -94,15 +94,9 @@ export async function startFakeInstallation(): Promise<FakeInstallation> {
         issuer: fake.base,
         authorization_endpoint: `${fake.base}/oauth/authorize`,
         token_endpoint: `${fake.base}/oauth/token`,
-        registration_endpoint: `${fake.base}/oauth/register`,
         revocation_endpoint: `${fake.base}/oauth/revoke`,
         ...fake.authServer,
       });
-      return;
-    }
-
-    if (request.method === "POST" && url.pathname === "/oauth/register") {
-      json(response, 201, { client_id: "client-1" });
       return;
     }
 
