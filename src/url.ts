@@ -17,15 +17,17 @@ export function normalizeMcpUrl(input: string): string {
   url.hostname = url.hostname.replace(/\.$/, "");
   if (!hasScheme && LOOPBACK_HOSTS.has(url.hostname)) url.protocol = "http:";
 
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname))) {
-    throw new Error("The MCP URL must start with https://");
-  }
+  if (!isSecureUrl(url)) throw new Error("The MCP URL must start with https://");
 
   url.hash = "";
   if (!url.search) url.search = "";
   const path = url.pathname.replace(/\/+$/, "");
   url.pathname = path === "" ? "/mcp" : path;
   return url.toString();
+}
+
+export function isSecureUrl(url: URL): boolean {
+  return url.protocol === "https:" || (url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname));
 }
 
 export function resourceOf(mcpUrl: string): string {

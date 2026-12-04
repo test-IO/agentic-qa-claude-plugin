@@ -11,7 +11,10 @@ vi.mock("node:child_process", () => ({
   spawn: () => ({ on: () => ({ unref: () => undefined }) }),
 }));
 
+let issuer = "";
+
 const credentials = (overrides: Partial<Credentials>): Credentials => ({
+  issuer,
   clientId: "client-1",
   redirectUri: "http://127.0.0.1:53682/callback",
   accessToken: "access-1",
@@ -48,6 +51,7 @@ describe("Upstream", () => {
 
   beforeEach(async () => {
     fake = await startFakeInstallation();
+    issuer = fake.base;
     dir = mkdtempSync(join(tmpdir(), "agentic-qa-"));
     store = new Store(dir);
     wanted = true;
