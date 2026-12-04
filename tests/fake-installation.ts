@@ -15,6 +15,10 @@ export interface FakeInstallation {
   mcpStatus?: number;
   hangMcp: boolean;
   resource?: string;
+  resourceMetadataUrl?: string;
+  authorizationServer?: string;
+  tools?: unknown[];
+  authServer?: Record<string, unknown>;
   close: () => Promise<void>;
 }
 
@@ -58,7 +62,7 @@ export async function startFakeInstallation(): Promise<FakeInstallation> {
       const token = request.headers.authorization?.replace(/^Bearer /, "");
       if (!token || !fake.acceptTokens || !issued.has(token)) {
         response.writeHead(401, {
-          "www-authenticate": `Bearer resource_metadata="${fake.base}/.well-known/oauth-protected-resource/mcp", scope="api"`,
+          "www-authenticate": `Bearer resource_metadata="${fake.resourceMetadataUrl ?? `${fake.base}/.well-known/oauth-protected-resource/mcp`}", scope="api"`,
         });
         response.end();
         return;
@@ -74,29 +78,25 @@ export async function startFakeInstallation(): Promise<FakeInstallation> {
       }
       const result =
         rpc.method === "tools/list"
-          ? { tools: [{ name: "list_projects", description: "List projects", inputSchema: { type: "object" } }] }
+          ? { tools: fake.tools ?? [{ name: "list_projects", description: "List projects", inputSchema: { type: "object" } }] }
           : { content: [{ type: "text", text: "ok" }] };
       json(response, 200, { jsonrpc: "2.0", id: rpc.id, result });
       return;
     }
 
     if (url.pathname === "/.well-known/oauth-protected-resource/mcp") {
-      json(response, 200, { resource: fake.resource ?? `${fake.base}/mcp`, authorization_servers: [fake.base] });
+      json(response, 200, { resource: fake.resource ?? `${fake.base}/mcp`, authorization_servers: [fake.authorizationServer ?? fake.base] });
       return;
     }
 
     if (url.pathname === "/.well-known/oauth-authorization-server") {
       json(response, 200, {
+        issuer: fake.base,
         authorization_endpoint: `${fake.base}/oauth/authorize`,
         token_endpoint: `${fake.base}/oauth/token`,
-        registration_endpoint: `${fake.base}/oauth/register`,
         revocation_endpoint: `${fake.base}/oauth/revoke`,
+        ...fake.authServer,
       });
-      return;
-    }
-
-    if (request.method === "POST" && url.pathname === "/oauth/register") {
-      json(response, 201, { client_id: "client-1" });
       return;
     }
 

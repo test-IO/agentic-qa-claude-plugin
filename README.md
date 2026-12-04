@@ -36,7 +36,7 @@ Releases: raise the version with `npm run set-version` and push to `main`. Once 
 
 Local testing against a development stack: plain `http://` is accepted for `localhost` and `127.0.0.1`, so `localhost:3004` works as a URL. `AGENTIC_QA_HOME` sets the state folder when you run `plugins/agentic-qa/dist/launch.cjs` yourself; the Claude Code plugin sets it to its data folder.
 
-Sign-in uses the installation's dynamic client registration, PKCE and a loopback redirect on `http://127.0.0.1:53682/callback` (any free port if that one is taken; the installation accepts any port on 127.0.0.1).
+Sign-in uses the plugin's client id `agentic-qa-plugin`, which every installation registers in advance, PKCE and a loopback redirect on `http://127.0.0.1:53682/callback` (any free port if that one is taken; the installation accepts any port on 127.0.0.1).
 
 ## License
 

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NotSignedInError, UnavailableError } from "../src/oauth";
+import { CLIENT_ID, NotSignedInError, UnavailableError } from "../src/oauth";
 import { Store, type Credentials, type Instance } from "../src/store";
 import { parseBody, Upstream } from "../src/upstream";
 import { startFakeInstallation, type FakeInstallation } from "./fake-installation";
@@ -11,7 +11,10 @@ vi.mock("node:child_process", () => ({
   spawn: () => ({ on: () => ({ unref: () => undefined }) }),
 }));
 
+let issuer = "";
+
 const credentials = (overrides: Partial<Credentials>): Credentials => ({
+  issuer,
   clientId: "client-1",
   redirectUri: "http://127.0.0.1:53682/callback",
   accessToken: "access-1",
@@ -48,6 +51,7 @@ describe("Upstream", () => {
 
   beforeEach(async () => {
     fake = await startFakeInstallation();
+    issuer = fake.base;
     dir = mkdtempSync(join(tmpdir(), "agentic-qa-"));
     store = new Store(dir);
     wanted = true;
@@ -68,10 +72,10 @@ describe("Upstream", () => {
         expect(state.status).toBe("pending");
       });
 
-      it("returns a PKCE authorize link for the registered client", async () => {
+      it("returns a PKCE authorize link for the plugin's pre-registered client", async () => {
         const state = await upstream.signIn(instance, 0);
         upstream.cancel(instance.url);
-        expect(state.status === "pending" && new URL(state.url).searchParams.get("client_id")).toBe("client-1");
+        expect(state.status === "pending" && new URL(state.url).searchParams.get("client_id")).toBe(CLIENT_ID);
       });
     });
 

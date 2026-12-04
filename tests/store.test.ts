@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { defaultConfigDir, Store, type Credentials } from "../src/store";
 
-const credentials: Credentials = { clientId: "c", redirectUri: "http://127.0.0.1:53682/callback", accessToken: "a", refreshToken: "r", expiresAt: 1 };
+const credentials: Credentials = { issuer: "https://auth.example.com", clientId: "c", redirectUri: "http://127.0.0.1:53682/callback", accessToken: "a", refreshToken: "r", expiresAt: 1 };
 
 describe("Store", () => {
   let dir: string;

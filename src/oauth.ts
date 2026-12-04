@@ -3,14 +3,15 @@ import { createHash, randomBytes } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import { callbackPage } from "./callback-page";
 import type { Credentials } from "./store";
-import { resourceOf } from "./url";
+import { isSecureUrl, resourceOf } from "./url";
 
 const CALLBACK_PORT = 53682;
 const LOGIN_TIMEOUT_MS = 10 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10_000;
 const TOKEN_TIMEOUT_MS = 15_000;
 const REVOKE_TIMEOUT_MS = 5_000;
-const CLIENT_NAME = "Agentic QA for Claude";
+// Pre-registered on every installation (MCP authorization spec: a client's own registration comes first)
+export const CLIENT_ID = "agentic-qa-plugin";
 const JSON_HEADERS = { "content-type": "application/json", accept: "application/json, text/event-stream" };
 const FORM_HEADERS = { "content-type": "application/x-www-form-urlencoded", accept: "application/json" };
 
@@ -35,13 +36,14 @@ export class TokenRequestError extends Error {
 }
 
 export interface AuthServer {
+  issuer?: string;
   authorization_endpoint: string;
   token_endpoint: string;
-  registration_endpoint?: string;
   revocation_endpoint?: string;
 }
 
 interface Discovery {
+  issuer: string;
   server: AuthServer;
   scope: string;
   resource: string;
@@ -89,7 +91,7 @@ function reasonOf(error: unknown): string {
 export async function timedFetch(url: string, init: RequestInit = {}, timeoutMs = REQUEST_TIMEOUT_MS, signal?: AbortSignal): Promise<Response> {
   const timeout = AbortSignal.timeout(timeoutMs);
   try {
-    return await fetch(url, { ...init, signal: signal ? anySignal([signal, timeout]) : timeout });
+    return await fetch(url, { redirect: "error", ...init, signal: signal ? anySignal([signal, timeout]) : timeout });
   } catch (error) {
     const host = new URL(url).host;
     if (timeout.aborted) throw new UnavailableError(`${host} did not answer within ${Math.round(timeoutMs / 1000)} seconds`);
@@ -130,6 +132,9 @@ async function lookup(mcpUrl: string): Promise<Discovery> {
   const challenge = probe.headers.get("www-authenticate") ?? "";
   const metadataUrl =
     /resource_metadata="([^"]+)"/.exec(challenge)?.[1] ?? `${url.origin}/.well-known/oauth-protected-resource${url.pathname}`;
+  if (originOf(metadataUrl) !== url.origin) {
+    throw new Error(`${mcpUrl} does not look like an Agentic QA MCP URL: it sends sign-in to metadata on another site`);
+  }
   const scope = /scope="([^"]+)"/.exec(challenge)?.[1] ?? "api";
 
   let metadata: { resource?: string; authorization_servers?: string[] };
@@ -141,45 +146,75 @@ async function lookup(mcpUrl: string): Promise<Discovery> {
   }
 
   const resource = resourceOf(mcpUrl);
-  if (metadata.resource && resourceOf(metadata.resource) !== resource) {
+  if (!metadata.resource || resourceOf(metadata.resource) !== resource) {
     throw new Error(`${mcpUrl} does not look like an Agentic QA MCP URL: its sign-in metadata is for ${metadata.resource}`);
   }
 
-  const issuer = metadata.authorization_servers?.[0];
-  if (!issuer) {
+  const named = metadata.authorization_servers?.[0];
+  if (!named) {
     throw new Error(`The installation at ${url.host} names no sign-in service; its administrator needs to check the MCP server's configuration`);
   }
+  const issuer = issuerOf(named, url.host);
 
   let server: AuthServer;
   try {
-    server = await fetchJson<AuthServer>(`${issuer.replace(/\/$/, "")}/.well-known/oauth-authorization-server`);
+    server = await fetchJson<AuthServer>(`${issuer}/.well-known/oauth-authorization-server`);
   } catch (error) {
     throw new UnavailableError(
       `The sign-in service ${new URL(issuer).host} that ${url.host} names cannot be reached from this computer (${(error as Error).message}). ` +
         "If this keeps happening, the installation's administrator should check its configuration",
     );
   }
-  return { server, scope, resource };
+  checkAuthServer(server, issuer);
+  return { issuer, server, scope, resource };
 }
 
-async function register(server: AuthServer, redirectUri: string): Promise<string> {
-  if (!server.registration_endpoint) throw new Error("The installation does not allow client registration");
-  const registered = await fetchJson<{ client_id: string }>(server.registration_endpoint, {
-    method: "POST",
-    headers: JSON_HEADERS,
-    body: JSON.stringify({
-      client_name: CLIENT_NAME,
-      redirect_uris: [redirectUri],
-      grant_types: ["authorization_code", "refresh_token"],
-      response_types: ["code"],
-      token_endpoint_auth_method: "none",
-    }),
-  });
-  return registered.client_id;
+function originOf(address: string): string | undefined {
+  try {
+    return new URL(address).origin;
+  } catch {
+    return undefined;
+  }
 }
 
-function toCredentials(response: TokenResponse, clientId: string, redirectUri: string, previous?: Credentials): Credentials {
+function issuerOf(named: string, mcpHost: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(named);
+  } catch {
+    throw new Error(`The installation at ${mcpHost} names an invalid sign-in service`);
+  }
+  if (!isSecureUrl(parsed) || parsed.search || parsed.hash || parsed.username || parsed.password) {
+    throw new Error(`The installation at ${mcpHost} names a sign-in service that is not https: ${parsed.origin}`);
+  }
+  return parsed.toString().replace(/\/$/, "");
+}
+
+function checkAuthServer(server: AuthServer, issuer: string): void {
+  const host = new URL(issuer).host;
+  if (server.issuer?.replace(/\/$/, "") !== issuer) {
+    throw new Error(`The sign-in service ${host} describes itself as ${server.issuer ?? "nothing"}; refusing to sign in there`);
+  }
+  const origin = new URL(issuer).origin;
+  const endpoints = [server.authorization_endpoint, server.token_endpoint, server.revocation_endpoint];
+  if (!server.authorization_endpoint || !server.token_endpoint) throw new Error(`The sign-in service ${host} publishes no sign-in endpoints`);
+  for (const endpoint of endpoints) {
+    if (endpoint === undefined) continue;
+    let parsed: URL;
+    try {
+      parsed = new URL(endpoint);
+    } catch {
+      throw new Error(`The sign-in service ${host} publishes an invalid endpoint`);
+    }
+    if (!isSecureUrl(parsed) || parsed.origin !== origin) {
+      throw new Error(`The sign-in service ${host} sends sign-in to another site (${parsed.origin}); refusing to sign in there`);
+    }
+  }
+}
+
+function toCredentials(response: TokenResponse, issuer: string, clientId: string, redirectUri: string, previous?: Credentials): Credentials {
   return {
+    issuer,
     clientId,
     redirectUri,
     accessToken: response.access_token,
@@ -199,7 +234,8 @@ async function tokenRequest(server: AuthServer, body: Record<string, string>): P
 
 export async function refresh(mcpUrl: string, credentials: Credentials): Promise<Credentials> {
   if (!credentials.refreshToken) throw new NotSignedInError();
-  const { server, resource } = await discover(mcpUrl);
+  const { issuer, server, resource } = await discover(mcpUrl);
+  if (credentials.issuer !== issuer) throw new NotSignedInError("The installation now names a different sign-in service; sign in again");
   try {
     const response = await tokenRequest(server, {
       grant_type: "refresh_token",
@@ -207,7 +243,7 @@ export async function refresh(mcpUrl: string, credentials: Credentials): Promise
       client_id: credentials.clientId,
       resource,
     });
-    return toCredentials(response, credentials.clientId, credentials.redirectUri, credentials);
+    return toCredentials(response, issuer, credentials.clientId, credentials.redirectUri, credentials);
   } catch (error) {
     if (error instanceof TokenRequestError && (error.status === 400 || error.status === 401)) {
       throw new NotSignedInError("The saved sign-in expired");
@@ -219,8 +255,8 @@ export async function refresh(mcpUrl: string, credentials: Credentials): Promise
 
 export async function revoke(mcpUrl: string, credentials: Credentials): Promise<boolean> {
   try {
-    const { server } = await discover(mcpUrl);
-    if (!server.revocation_endpoint || !credentials.refreshToken) return false;
+    const { issuer, server } = await discover(mcpUrl);
+    if (credentials.issuer !== issuer || !server.revocation_endpoint || !credentials.refreshToken) return false;
     const response = await timedFetch(
       server.revocation_endpoint,
       {
@@ -245,7 +281,18 @@ function listenOnLoopback(port: number): Promise<{ server: Server; port: number 
   });
 }
 
-function openBrowser(url: string): void {
+export function openableSignInUrl(url: string, issuer: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  return isSecureUrl(parsed) && parsed.origin === new URL(issuer).origin;
+}
+
+function openBrowser(url: string, issuer: string): void {
+  if (!openableSignInUrl(url, issuer)) return;
   const [command, args] =
     process.platform === "darwin"
       ? ["open", [url]]
@@ -329,7 +376,7 @@ export function startLogin(mcpUrl: string, name: string): LoginAttempt {
   };
 
   (async () => {
-    const { server: authServer, scope, resource } = await discover(mcpUrl);
+    const { issuer, server: authServer, scope, resource } = await discover(mcpUrl);
     const listening = await listenOnLoopback(CALLBACK_PORT).catch(() => listenOnLoopback(0));
     server = listening.server;
     if (finished) {
@@ -353,7 +400,7 @@ export function startLogin(mcpUrl: string, name: string): LoginAttempt {
       );
     });
 
-    const clientId = await register(authServer, redirectUri);
+    const clientId = CLIENT_ID;
     const verifier = randomBytes(32).toString("base64url");
     expectedState = randomBytes(16).toString("base64url");
 
@@ -379,6 +426,7 @@ export function startLogin(mcpUrl: string, name: string): LoginAttempt {
           code_verifier: verifier,
           resource,
         }),
+        issuer,
         clientId,
         redirectUri,
       );
@@ -386,7 +434,7 @@ export function startLogin(mcpUrl: string, name: string): LoginAttempt {
     if (finished) return;
     timer = setTimeout(() => finish(new Error("Sign-in timed out after 10 minutes")), LOGIN_TIMEOUT_MS);
     resolveUrl(authorize.toString());
-    openBrowser(authorize.toString());
+    openBrowser(authorize.toString(), issuer);
   })().catch((error) => finish(error));
 
   return {

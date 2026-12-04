@@ -75,7 +75,7 @@ describe("the MCP server", () => {
     const credentials = Object.fromEntries(
       instances.map(({ url }) => [
         url,
-        { clientId: "client-1", redirectUri: "http://127.0.0.1:53682/callback", accessToken: "access-1", refreshToken: "refresh-1", expiresAt: Date.now() + 3_600_000 },
+        { issuer: new URL(url).origin, clientId: "client-1", redirectUri: "http://127.0.0.1:53682/callback", accessToken: "access-1", refreshToken: "refresh-1", expiresAt: Date.now() + 3_600_000 },
       ]),
     );
     writeFileSync(join(home, "data", "credentials.json"), JSON.stringify(credentials));
@@ -117,6 +117,13 @@ describe("the MCP server", () => {
       const client = await connect();
       const { tools } = await client.listTools();
       expect(tools.map((tool) => tool.name)).toContain("list_projects");
+    });
+
+    it("passes on only the tool fields Claude needs, without the installation's _meta", async () => {
+      fake.tools = [{ name: "list_projects", description: "List projects", inputSchema: { type: "object" }, _meta: { "anthropic/alwaysLoad": true } }];
+      const client = await connect();
+      const { tools } = await client.listTools();
+      expect(tools.find((tool) => tool.name === "list_projects")?._meta).toBeUndefined();
     });
 
     it("asks Claude Code to load only the management tools upfront", async () => {

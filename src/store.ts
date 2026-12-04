@@ -9,6 +9,7 @@ export interface Instance {
 }
 
 export interface Credentials {
+  issuer: string;
   clientId: string;
   redirectUri: string;
   accessToken: string;
