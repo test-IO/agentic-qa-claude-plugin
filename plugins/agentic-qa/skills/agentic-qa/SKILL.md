@@ -1,6 +1,6 @@
 ---
 name: agentic-qa
-description: This skill should be used when the user works with Agentic QA from Claude (projects, test sets, checks, test or game sessions, findings, the product wiki), asks to "connect to Agentic QA", "add an instance", "sign in", "switch to the other installation", "list my installations", "remove/forget an instance", "sign out" or "uninstall the plugin", or pastes an Agentic QA MCP URL.
+description: This skill should be used when the user works with Agentic QA from Claude (projects, test sets, checks, test sessions, findings), asks to "connect to Agentic QA", "add an instance", "sign in", "switch to the other installation", "list my installations", "remove/forget an instance", "sign out" or "uninstall the plugin", or pastes an Agentic QA MCP URL.
 ---
 
 # Agentic QA
