@@ -3,8 +3,8 @@ import { defaultName, normalizeMcpUrl, resourceOf, uniqueName } from "../src/url
 
 describe("normalizeMcpUrl", () => {
   it("adds https and the /mcp path to a bare host", () => {
-    expect(normalizeMcpUrl("mcp-0f60dbec-5dff-4559-9c49-92c1fc10c1c6.testinator.ai")).toBe(
-      "https://mcp-0f60dbec-5dff-4559-9c49-92c1fc10c1c6.testinator.ai/mcp",
+    expect(normalizeMcpUrl("mcp-1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d.example.com")).toBe(
+      "https://mcp-1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d.example.com/mcp",
     );
   });
 
@@ -54,7 +54,7 @@ describe("resourceOf", () => {
 
 describe("defaultName", () => {
   it("shortens the install id from the hostname", () => {
-    expect(defaultName("https://mcp-0f60dbec-5dff-4559-9c49-92c1fc10c1c6.testinator.ai/mcp")).toBe("0f60dbec");
+    expect(defaultName("https://mcp-1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d.example.com/mcp")).toBe("1a2b3c4d");
   });
 
   it("uses the first host label otherwise", () => {
