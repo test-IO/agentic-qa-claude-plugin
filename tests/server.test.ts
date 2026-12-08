@@ -140,22 +140,32 @@ describe("the MCP server", () => {
       expect(existsSync(opened)).toBe(false);
     });
 
-    it("offers instance as an optional argument naming it", async () => {
+    it("requires instance, naming it as the only choice", async () => {
       const client = await connect();
       const { tools } = await client.listTools();
       const schema = tools.find((tool) => tool.name === "list_projects")?.inputSchema as { properties: Record<string, { enum: string[] }>; required?: string[] };
-      expect({ names: schema.properties.instance.enum, required: schema.required ?? [] }).toEqual({ names: ["fake"], required: [] });
+      expect({ names: schema.properties.instance.enum, required: schema.required }).toEqual({ names: ["fake"], required: ["instance"] });
     });
 
-    it("runs a tool there without being told which installation", async () => {
+    it("runs a tool there without passing instance on", async () => {
       const client = await connect();
-      await call(client, "list_projects", { page: 2 });
+      await call(client, "list_projects", { instance: "fake", page: 2 });
       expect(fake.calls).toEqual([{ name: "list_projects", arguments: { page: 2 } }]);
+    });
+
+    it("names the only installation when instance is missing", async () => {
+      const client = await connect();
+      const result = await client.callTool({ name: "list_projects", arguments: {} });
+      expect({ error: result.isError, text: textOf(result), calls: fake.calls.length }).toEqual({
+        error: true,
+        text: 'list_projects needs instance. Call it again with instance "fake", the only saved installation.',
+        calls: 0,
+      });
     });
 
     it("ends the result with the installation it came from", async () => {
       const client = await connect();
-      const result = await client.callTool({ name: "list_projects", arguments: {} });
+      const result = await client.callTool({ name: "list_projects", arguments: { instance: "fake" } });
       expect(allTextOf(result)).toEqual(["ok", `From Agentic QA "fake" (${new URL(fake.mcpUrl).host})`]);
     });
   });
@@ -242,12 +252,12 @@ describe("the MCP server", () => {
       });
     });
 
-    it("drops instance from the tools once one is removed", async () => {
+    it("drops a removed installation from the names instance takes", async () => {
       const client = await connect();
       await call(client, "remove_instance", { name: "staging" });
       const { tools } = await client.listTools();
       const schema = tools.find((tool) => tool.name === "list_projects")?.inputSchema as { properties: Record<string, { enum: string[] }>; required?: string[] };
-      expect({ names: schema.properties.instance.enum, required: schema.required ?? [] }).toEqual({ names: ["prod"], required: [] });
+      expect({ names: schema.properties.instance.enum, required: schema.required }).toEqual({ names: ["prod"], required: ["instance"] });
     });
   });
 

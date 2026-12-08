@@ -5,14 +5,14 @@ description: This skill should be used when the user works with Agentic QA from 
 
 # Agentic QA
 
-The `agentic-qa` MCP server connects Claude to Agentic QA installations. Each has its own MCP URL and sign-in; the saved URLs live on this computer. The installation's own tools appear once an installation is signed in. They take an `instance` argument naming the saved installation to run on, and every result ends with a line saying which installation it came from. The server's instructions and tool results say what to do next; this skill covers the order.
+The `agentic-qa` MCP server connects Claude to Agentic QA installations. Each has its own MCP URL and sign-in; the saved URLs live on this computer. The installation's own tools appear once an installation is signed in. Every one of them requires an `instance` argument naming the saved installation to run on, and every result ends with a line saying which installation it came from. The server's instructions and tool results say what to do next; this skill covers the order.
 
 ## Choosing the installation
 
 Each conversation chooses its own installation, so one conversation can work on production while another works on staging.
 
-- One installation saved: use it; `instance` can be left out.
-- Several saved: pass the one the user chose in this conversation as `instance` on every call, until they choose another. If they have not chosen one, ask which (the tools' `instance` argument lists the names) before the first call. When the user names another installation (by name, "the other one", a host), use that one from then on; ask only if more than one could match.
+- Pass the installation the user chose in this conversation as `instance` on every call, until they choose another. With only one saved, pass that one.
+- Several saved and none chosen yet: ask which (the tools' `instance` argument lists the names) before the first call. When the user names another installation (by name, "the other one", a host), use that one from then on; ask only if more than one could match.
 - Otherwise call `list_instances` and act on it:
   - Nothing saved: show the steps it returns, ask the user to paste the Server URL, then call `add_instance` with exactly what they pasted.
   - The installation to use is "not signed in": call `sign_in` with its name, then continue with the request.

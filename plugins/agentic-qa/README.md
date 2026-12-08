@@ -45,7 +45,7 @@ Ask Claude to connect, or run `/agentic-qa:connect`. It explains where to find t
 | `sign_in` | Sign in again |
 | `sign_out` | Sign out of one or every installation and revoke the sign-in there; the URLs stay saved |
 
-All other tools come from your installations and appear after sign-in. With several installations saved they take an `instance` argument naming the one to run on; Claude passes the one you chose in the conversation and asks when you have not chosen one. Every result ends with the installation it came from, such as `From Agentic QA "staging" (mcp-staging.example.com)`.
+All other tools come from your installations and appear after sign-in. Each takes an `instance` argument naming the installation to run on; Claude passes the one you chose in the conversation, and asks which when several are saved and you have not chosen one. Every result ends with the installation it came from, such as `From Agentic QA "staging" (mcp-staging.example.com)`.
 
 **Working over SSH or in a container:** the browser cannot reach the sign-in listener on the remote machine, so the page it ends on after signing in does not load. Copy that page's address (it starts with `http://127.0.0.1:53682/callback`) and paste it to Claude; it finishes the sign-in. Alternatively forward the port before signing in: `ssh -L 53682:127.0.0.1:53682 <host>`.
 
