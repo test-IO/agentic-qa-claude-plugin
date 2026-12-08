@@ -9,4 +9,4 @@ Call `sign_out`, with `name` set if the arguments name a saved instance. If it a
 
 Show the result line by line. If an installation could not be reached, say that its sign-in expires there after 30 days without use.
 
-If the user is signing out before uninstalling, tell them the next step: in Claude Code run `/plugin uninstall agentic-qa@agentic-qa`, which also deletes the saved installations; in Claude Desktop uninstall it under Settings > Extensions, then delete the `~/.agentic-qa` folder.
+If the user is signing out before uninstalling, tell them the next step: in Claude Code run `/plugin uninstall agentic-qa@agentic-qa`; in the Claude desktop app uninstall it under Plugins (Customize > Plugins in older versions), or the extension under Settings > Extensions. Then delete the `~/.agentic-qa` folder, which holds the saved installations.

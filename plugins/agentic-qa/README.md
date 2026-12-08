@@ -15,9 +15,17 @@ Choose **Install for you (user scope)**: your installations and sign-ins are you
 
 Then restart Claude Code.
 
-**Claude Desktop and Claude.ai** — open Customize > Plugins, click Add, choose Add marketplace > Add from a repository and enter `test-IO/agentic-qa-claude-plugin`, then install Agentic QA from the Discover tab. To install from a file instead, download `agentic-qa.zip` from the latest release and choose Add > Upload plugin; it is not tied to the marketplace, so a new version means uploading the newer zip. The plugin's tools run on your computer, so use them in Cowork or Claude Code, not in the Chat tab.
+**Claude desktop app (macOS and Windows)** — needs Node.js 20 or newer (https://nodejs.org); the app does not bring its own for plugins. The steps are the same on both systems:
 
-**Claude Desktop extension only** — download `agentic-qa.mcpb` from the latest release and open it. Desktop includes Node.js. It adds the tools without the skill and the `/agentic-qa:` commands.
+1. Open **Plugins** in the sidebar. Older versions call it **Customize**: open it, then **Plugins**.
+2. Click **Add**, choose **Add marketplace** and enter `test-IO/agentic-qa-claude-plugin`.
+3. Find **Agentic QA** in the marketplace and install it.
+
+To install from a file instead, download `agentic-qa.zip` from the latest release and choose **Add > Upload plugin**; it is not tied to the marketplace, so a new version means uploading the newer zip.
+
+The plugin's tools run on your computer, so they work in Cowork sessions on your computer and in Claude Code. They are not available in the Chat tab or in Cowork tasks that run in the cloud.
+
+**Claude Desktop extension only** — download `agentic-qa.mcpb` from the latest release and open it. Claude Desktop runs extensions with its own Node.js. It adds the tools to every chat, without the skill and the `/agentic-qa:` commands.
 
 Claude Code and the extension ask for an optional Server URL during installation. Leave it empty to give it to Claude later.
 
@@ -59,26 +67,26 @@ The configured URL is added once. Removing it with `remove_instance` keeps it re
 ## Update
 
 - Claude Code: `/plugin marketplace update agentic-qa`, then `/plugin update agentic-qa@agentic-qa`, then restart. Third-party marketplaces do not update automatically unless you turn that on in `/plugin`.
-- Claude Desktop and Claude.ai plugin: Check for updates on the marketplace under Customize > Plugins, or upload the newer `agentic-qa.zip`.
+- Claude desktop app plugin: open **Plugins** (or **Customize > Plugins**) and check the marketplace for updates, or upload the newer `agentic-qa.zip`.
 - Claude Desktop extension: open the newer `agentic-qa.mcpb`.
 
 ## Uninstall
 
 Uninstalling cannot reach your installations, so sign out first: run `/agentic-qa:sign-out` or ask Claude to sign out of Agentic QA. Each installation then revokes your sign-in.
 
-- Claude Code: `/plugin uninstall agentic-qa@agentic-qa` (and `/plugin marketplace remove agentic-qa`). Uninstalling from the last scope it is installed at also deletes the saved installations and sign-ins, unless you pass `--keep-data`.
-- Claude Desktop extension: Settings > Extensions > Agentic QA > Uninstall, then delete the `~/.agentic-qa` folder.
+- Claude Code: `/plugin uninstall agentic-qa@agentic-qa` (and `/plugin marketplace remove agentic-qa`).
+- Claude desktop app plugin: open **Plugins** (or **Customize > Plugins**) and uninstall Agentic QA.
+- Claude Desktop extension: Settings > Extensions > Agentic QA > Uninstall.
+
+Then delete the `~/.agentic-qa` folder; uninstalling leaves it in place.
 
 If you uninstall without signing out, each sign-in still expires at its installation after 30 days without use.
 
 ## Where things are stored
 
-| App | Folder | Removed on uninstall |
-|---|---|---|
-| Claude Code | the plugin's data folder, `~/.claude/plugins/data/agentic-qa-agentic-qa/` | yes |
-| Claude Desktop | `~/.agentic-qa/` | no, delete it yourself |
+Everything is saved in `~/.agentic-qa/` in your home folder (`%USERPROFILE%\.agentic-qa\` on Windows): `instances.json` (names, URLs, default) and `credentials.json` (sign-in tokens, readable only by you on macOS and Linux; on Windows your user profile's permissions apply). Claude Code, Cowork sessions and the extension share it, so an installation added in one is there in every new session. `list_instances` shows the folder.
 
-Each folder holds `instances.json` (names, URLs, default) and `credentials.json` (sign-in tokens, readable only by you on macOS and Linux; on Windows your user profile's permissions apply). Claude Code and Claude Desktop keep separate lists.
+Versions before 0.2.9 saved into the plugin's data folder, which Cowork replaces in every session. The first start of a newer version moves what is there into `~/.agentic-qa/`.
 
 An access token lasts one hour and is renewed automatically; each renewal replaces the saved refresh token, and the installation revokes the old one. A sign-in that is not used for 30 days is revoked by the installation, and Claude asks you to sign in again.
 

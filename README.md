@@ -34,7 +34,7 @@ claude plugin validate plugins/agentic-qa
 
 Releases: raise the version with `npm run set-version` and push to `main`. Once the tests pass, CI tags `v<version>`, builds `agentic-qa.mcpb` and `agentic-qa.zip` and attaches both to a GitHub release; a version that already has a tag is skipped. Users installed from the marketplace only receive a change when the version changes.
 
-Local testing against a development stack: plain `http://` is accepted for `localhost` and `127.0.0.1`, so `localhost:3004` works as a URL. `AGENTIC_QA_HOME` sets the state folder when you run `plugins/agentic-qa/dist/launch.cjs` yourself; the Claude Code plugin sets it to its data folder.
+Local testing against a development stack: plain `http://` is accepted for `localhost` and `127.0.0.1`, so `localhost:3004` works as a URL. State lives in `~/.agentic-qa` in every app; `AGENTIC_QA_HOME` sets another folder when you run `plugins/agentic-qa/dist/launch.cjs` yourself. The plugin passes its data folder as `AGENTIC_QA_LEGACY_HOME`, from which installations saved by versions before 0.2.9 are moved once.
 
 Sign-in uses the plugin's client id `agentic-qa-plugin`, which every installation registers in advance, PKCE and a loopback redirect on `http://127.0.0.1:53682/callback` (any free port if that one is taken; the installation accepts any port on 127.0.0.1).
 

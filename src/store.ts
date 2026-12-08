@@ -39,8 +39,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const blockFor = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 export function defaultConfigDir(env: NodeJS.ProcessEnv = process.env): string {
-  const configured = env.AGENTIC_QA_HOME;
-  return configured && !configured.includes("${") ? configured : join(homedir(), ".agentic-qa");
+  return env.AGENTIC_QA_HOME || join(homedir(), ".agentic-qa");
 }
 
 export function addInstanceTo(file: InstancesFile, instance: Instance, makeDefault: boolean): void {
@@ -81,6 +80,14 @@ export class Store {
 
   credentials(url: string): Credentials | undefined {
     return this.readCredentials()[url];
+  }
+
+  snapshot(): State {
+    return { instances: this.readInstances(), credentials: this.readCredentials() };
+  }
+
+  erase(): void {
+    for (const name of ["instances.json", "credentials.json"]) rmSync(join(this.dir, name), { force: true });
   }
 
   takeWarnings(): string[] {

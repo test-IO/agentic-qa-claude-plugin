@@ -192,6 +192,32 @@ describe("the MCP server", () => {
     }, 90_000);
   });
 
+  describe("when an older version saved installations in the plugin's data folder", () => {
+    beforeEach(() => {
+      mkdirSync(join(home, "plugin-data"), { recursive: true });
+      writeFileSync(join(home, "plugin-data", "instances.json"), JSON.stringify({ default: "fake", instances: [{ name: "fake", url: fake.mcpUrl }] }));
+    });
+
+    it("moves them to the saved folder and says so", async () => {
+      const client = await connect({ AGENTIC_QA_LEGACY_HOME: join(home, "plugin-data") });
+      const listing = await call(client, "list_instances");
+      expect({
+        moved: listing.includes(`Moved fake from the plugin's data folder to ${join(home, "data")}`),
+        listed: /^fake\s+\S+\s+default, active/m.test(listing),
+        folder: listing.endsWith(`Saved in ${join(home, "data")}`),
+      }).toEqual({ moved: true, listed: true, folder: true });
+    });
+
+    it("finds them in a later session that gets a new data folder", async () => {
+      const first = await connect({ AGENTIC_QA_LEGACY_HOME: join(home, "plugin-data") });
+      await call(first, "list_instances");
+      await first.close();
+
+      const second = await connect({ AGENTIC_QA_LEGACY_HOME: join(home, "another-session") });
+      expect(await call(second, "list_instances")).toMatch(/^fake\s+\S+\s+default, active/m);
+    });
+  });
+
   describe("when Claude closes the connection during a sign-in", () => {
     beforeEach(() => {
       mkdirSync(join(home, "data"), { recursive: true });
