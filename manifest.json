@@ -2,9 +2,9 @@
   "manifest_version": "0.3",
   "name": "agentic-qa",
   "display_name": "Agentic QA",
-  "version": "0.2.13",
-  "description": "Connect Claude to any Agentic QA installation by its MCP URL, save several and switch between them",
-  "long_description": "Saves the MCP URLs of your Agentic QA installations on this computer, signs you in to each one in the browser and lets Claude switch between them. The installation's own tools (such as projects, test sets, checks and test sessions) appear after sign-in. Sign-in tokens are stored in ~/.agentic-qa/credentials.json, readable only by you, and are sent only to the installation that issued them. Before uninstalling, ask Claude to sign out of Agentic QA so each installation revokes your sign-in.",
+  "version": "0.3.0",
+  "description": "Connect Claude to any Agentic QA installation by its MCP URL, save several and choose one per conversation",
+  "long_description": "Saves the MCP URLs of your Agentic QA installations on this computer, signs you in to each one in the browser and lets each conversation choose which one it works on. The installation's own tools (such as projects, test sets, checks and test sessions) appear after sign-in. Sign-in tokens are stored in ~/.agentic-qa/credentials.json, readable only by you, and are sent only to the installation that issued them. Before uninstalling, ask Claude to sign out of Agentic QA so each installation revokes your sign-in.",
   "author": {
     "name": "Agentic QA",
     "url": "https://github.com/test-IO/agentic-qa-claude-plugin"
@@ -39,7 +39,7 @@
     "mcp_url": {
       "type": "string",
       "title": "Agentic QA Server URL",
-      "description": "Optional: leave empty to paste it to Claude later. In Agentic QA open the user menu (top right) > User Settings > Connect AI Assistant and copy the Server URL; it ends in /mcp. It becomes your default installation, and you can ask Claude to add others.",
+      "description": "Optional: leave empty to paste it to Claude later. In Agentic QA open the user menu (top right) > User Settings > Connect AI Assistant and copy the Server URL; it ends in /mcp. You can ask Claude to add others.",
       "required": false
     }
   },
@@ -51,10 +51,6 @@
     {
       "name": "add_instance",
       "description": "Save an installation by MCP URL and sign in"
-    },
-    {
-      "name": "use_instance",
-      "description": "Switch to another saved installation"
     },
     {
       "name": "remove_instance",

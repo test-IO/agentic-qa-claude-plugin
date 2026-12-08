@@ -39,11 +39,6 @@ describe("seedConfiguredInstance", () => {
       await seedConfiguredInstance(store, { AGENTIC_QA_URL: "mcp-acme.example.com" });
       expect(store.instances()).toEqual([{ name: "acme", url: "https://mcp-acme.example.com/mcp" }]);
     });
-
-    it("makes it the default when it is the first one", async () => {
-      await seedConfiguredInstance(store, { AGENTIC_QA_URL: "mcp-acme.example.com" });
-      expect(store.defaultName()).toBe("acme");
-    });
   });
 
   describe("when the user removed the configured instance", () => {
@@ -61,7 +56,7 @@ describe("seedConfiguredInstance", () => {
   describe("when the configured URL changes", () => {
     beforeEach(async () => {
       await seedConfiguredInstance(store, { AGENTIC_QA_URL: "mcp-typo.example.com" });
-      await store.add({ name: "other", url: "https://mcp-other.example.com/mcp" }, false);
+      await store.add({ name: "other", url: "https://mcp-other.example.com/mcp" });
     });
 
     it("replaces the instance the old setting added", async () => {
@@ -71,28 +66,14 @@ describe("seedConfiguredInstance", () => {
         "https://mcp-other.example.com/mcp",
       ]);
     });
-
-    it("keeps it the default", async () => {
-      await seedConfiguredInstance(store, { AGENTIC_QA_URL: "mcp-acme.example.com" });
-      expect(store.defaultName()).toBe("acme");
-    });
   });
 
   describe("when the configured URL is already saved", () => {
-    beforeEach(() => store.add({ name: "mine", url: "https://mcp-acme.example.com/mcp" }, false));
+    beforeEach(() => store.add({ name: "mine", url: "https://mcp-acme.example.com/mcp" }));
 
     it("leaves the saved instances alone", async () => {
       await seedConfiguredInstance(store, { AGENTIC_QA_URL: "https://mcp-acme.example.com/mcp" });
       expect(store.instances()).toEqual([{ name: "mine", url: "https://mcp-acme.example.com/mcp" }]);
-    });
-  });
-
-  describe("when another instance is already the default", () => {
-    beforeEach(() => store.add({ name: "first", url: "https://mcp-first.example.com/mcp" }, false));
-
-    it("keeps that default", async () => {
-      await seedConfiguredInstance(store, { AGENTIC_QA_URL: "mcp-acme.example.com" });
-      expect(store.defaultName()).toBe("first");
     });
   });
 

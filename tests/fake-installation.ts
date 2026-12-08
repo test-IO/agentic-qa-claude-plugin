@@ -18,6 +18,7 @@ export interface FakeInstallation {
   resourceMetadataUrl?: string;
   authorizationServer?: string;
   tools?: unknown[];
+  calls: { name: string; arguments: Record<string, unknown> }[];
   authServer?: Record<string, unknown>;
   close: () => Promise<void>;
 }
@@ -46,6 +47,7 @@ export async function startFakeInstallation(): Promise<FakeInstallation> {
     revocations: [],
     acceptTokens: true,
     hangMcp: false,
+    calls: [],
     close: () =>
       new Promise((resolve) => {
         for (const response of hanging) response.destroy();
@@ -71,11 +73,12 @@ export async function startFakeInstallation(): Promise<FakeInstallation> {
         hanging.add(response);
         return;
       }
-      const rpc = JSON.parse(body) as { id: number; method: string };
+      const rpc = JSON.parse(body) as { id: number; method: string; params?: { name: string; arguments: Record<string, unknown> } };
       if (fake.mcpStatus) {
         json(response, fake.mcpStatus, { jsonrpc: "2.0", id: rpc.id, error: { code: -32004, message: "Agentic QA is temporarily unavailable" } });
         return;
       }
+      if (rpc.method === "tools/call" && rpc.params) fake.calls.push(rpc.params);
       const result =
         rpc.method === "tools/list"
           ? { tools: fake.tools ?? [{ name: "list_projects", description: "List projects", inputSchema: { type: "object" } }] }

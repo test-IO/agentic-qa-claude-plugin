@@ -16,6 +16,7 @@ interface Session {
 }
 
 const textOf = (result: unknown): string => ((result as { content: { text: string }[] }).content[0]?.text ?? "");
+const allTextOf = (result: unknown): string[] => (result as { content: { text: string }[] }).content.map((item) => item.text);
 
 describe("the MCP server", () => {
   let fake: FakeInstallation;
@@ -71,7 +72,7 @@ describe("the MCP server", () => {
 
   const saveSignedIn = (instances: { name: string; url: string }[]) => {
     mkdirSync(join(home, "data"), { recursive: true });
-    writeFileSync(join(home, "data", "instances.json"), JSON.stringify({ default: instances[0].name, instances }));
+    writeFileSync(join(home, "data", "instances.json"), JSON.stringify({ instances }));
     const credentials = Object.fromEntries(
       instances.map(({ url }) => [
         url,
@@ -93,7 +94,7 @@ describe("the MCP server", () => {
     return readFileSync(opened, "utf8").trim();
   };
 
-  describe("when the active installation stops answering", () => {
+  describe("when the installation stops answering", () => {
     beforeEach(() => {
       saveSignedIn([{ name: "fake", url: fake.mcpUrl }]);
       fake.hangMcp = true;
@@ -110,7 +111,7 @@ describe("the MCP server", () => {
     });
   });
 
-  describe("when the active installation answers", () => {
+  describe("when one installation is saved and answers", () => {
     beforeEach(() => saveSignedIn([{ name: "fake", url: fake.mcpUrl }]));
 
     it("lists its tools after the management tools", async () => {
@@ -130,13 +131,123 @@ describe("the MCP server", () => {
       const client = await connect();
       const { tools } = await client.listTools();
       const upfront = tools.filter((tool) => tool._meta?.["anthropic/alwaysLoad"] === true).map((tool) => tool.name);
-      expect(upfront).toEqual(["list_instances", "add_instance", "use_instance", "remove_instance", "sign_in", "sign_out"]);
+      expect(upfront).toEqual(["list_instances", "add_instance", "remove_instance", "sign_in", "sign_out"]);
     });
 
-    it("switches to a URL that is already saved without a new sign-in", async () => {
+    it("does not sign in again when its URL is added again", async () => {
       const client = await connect();
       await call(client, "add_instance", { url: fake.mcpUrl });
       expect(existsSync(opened)).toBe(false);
+    });
+
+    it("offers instance as an optional argument naming it", async () => {
+      const client = await connect();
+      const { tools } = await client.listTools();
+      const schema = tools.find((tool) => tool.name === "list_projects")?.inputSchema as { properties: Record<string, { enum: string[] }>; required?: string[] };
+      expect({ names: schema.properties.instance.enum, required: schema.required ?? [] }).toEqual({ names: ["fake"], required: [] });
+    });
+
+    it("runs a tool there without being told which installation", async () => {
+      const client = await connect();
+      await call(client, "list_projects", { page: 2 });
+      expect(fake.calls).toEqual([{ name: "list_projects", arguments: { page: 2 } }]);
+    });
+
+    it("ends the result with the installation it came from", async () => {
+      const client = await connect();
+      const result = await client.callTool({ name: "list_projects", arguments: {} });
+      expect(allTextOf(result)).toEqual(["ok", `From Agentic QA "fake" (${new URL(fake.mcpUrl).host})`]);
+    });
+  });
+
+  describe("when several installations are saved", () => {
+    beforeEach(() =>
+      saveSignedIn([
+        { name: "prod", url: fake.mcpUrl },
+        { name: "staging", url: other.mcpUrl },
+      ]),
+    );
+
+    it("lists each tool once, requiring instance from the saved names", async () => {
+      const client = await connect();
+      const { tools } = await client.listTools();
+      const matching = tools.filter((tool) => tool.name === "list_projects");
+      const schema = matching[0]?.inputSchema as { properties: Record<string, { enum: string[] }>; required?: string[] };
+      expect({ count: matching.length, names: schema.properties.instance.enum, required: schema.required }).toEqual({
+        count: 1,
+        names: ["prod", "staging"],
+        required: ["instance"],
+      });
+    });
+
+    it("runs the tool on the named installation without passing instance on", async () => {
+      const client = await connect();
+      await call(client, "list_projects", { instance: "staging", page: 1 });
+      expect({ prod: fake.calls, staging: other.calls }).toEqual({ prod: [], staging: [{ name: "list_projects", arguments: { page: 1 } }] });
+    });
+
+    it("asks which installation when instance is missing", async () => {
+      const client = await connect();
+      const result = await client.callTool({ name: "list_projects", arguments: {} });
+      expect({ error: result.isError, text: textOf(result), calls: fake.calls.length + other.calls.length }).toEqual({
+        error: true,
+        text: expect.stringContaining("Several installations are saved (prod, staging) and list_projects did not say which"),
+        calls: 0,
+      });
+    });
+
+    it("rejects a name that is not saved", async () => {
+      const client = await connect();
+      const result = await client.callTool({ name: "list_projects", arguments: { instance: "qa" } });
+      expect({ error: result.isError, text: textOf(result) }).toEqual({ error: true, text: 'No instance named "qa" (saved: prod, staging)' });
+    });
+
+    it("lets two sessions work on different installations at the same time", async () => {
+      const [first, second] = await Promise.all([connect(), connect()]);
+      const [onProd, onStaging] = await Promise.all([
+        first.callTool({ name: "list_projects", arguments: { instance: "prod" } }),
+        second.callTool({ name: "list_projects", arguments: { instance: "staging" } }),
+      ]);
+      expect({ prod: allTextOf(onProd).at(-1), staging: allTextOf(onStaging).at(-1), calls: [fake.calls.length, other.calls.length] }).toEqual({
+        prod: `From Agentic QA "prod" (${new URL(fake.mcpUrl).host})`,
+        staging: `From Agentic QA "staging" (${new URL(other.mcpUrl).host})`,
+        calls: [1, 1],
+      });
+    });
+
+    it("says which name to pass in list_instances", async () => {
+      const client = await connect();
+      expect(await call(client, "list_instances")).toContain("Pass the name the user chose in this conversation as instance");
+    });
+
+    it("asks for a name in sign_in", async () => {
+      const client = await connect();
+      const result = await client.callTool({ name: "sign_in", arguments: {} });
+      expect({ error: result.isError, text: textOf(result), opened: existsSync(opened) }).toEqual({
+        error: true,
+        text: expect.stringContaining("Several installations are saved (prod, staging)"),
+        opened: false,
+      });
+    });
+
+    it("says a tool is missing on an installation that does not offer it", async () => {
+      other.tools = [{ name: "list_suites", description: "List suites", inputSchema: { type: "object" } }];
+      const client = await connect();
+      await client.listTools();
+      const result = await client.callTool({ name: "list_projects", arguments: { instance: "staging" } });
+      expect({ error: result.isError, text: textOf(result), calls: other.calls.length }).toEqual({
+        error: true,
+        text: expect.stringContaining('"staging" has no tool named list_projects'),
+        calls: 0,
+      });
+    });
+
+    it("drops instance from the tools once one is removed", async () => {
+      const client = await connect();
+      await call(client, "remove_instance", { name: "staging" });
+      const { tools } = await client.listTools();
+      const schema = tools.find((tool) => tool.name === "list_projects")?.inputSchema as { properties: Record<string, { enum: string[] }>; required?: string[] };
+      expect({ names: schema.properties.instance.enum, required: schema.required ?? [] }).toEqual({ names: ["prod"], required: [] });
     });
   });
 
@@ -169,15 +280,14 @@ describe("the MCP server", () => {
     });
   });
 
-  describe("when a slow sign-in finishes after the user switched", () => {
+  describe("when a sign-in for a new installation finishes later", () => {
     beforeEach(() => saveSignedIn([{ name: "other", url: other.mcpUrl }]));
 
-    it("saves the new instance but keeps the one the user chose", async () => {
+    it("saves it next to the one already saved", async () => {
       const client = await connect();
       const pending = await call(client, "add_instance", { url: fake.mcpUrl, name: "slow" });
       expect(pending).toContain("A browser window was opened");
 
-      await call(client, "use_instance", { name: "other" });
       await finishInBrowser(readFileSync(opened, "utf8").trim());
 
       let listing = "";
@@ -185,43 +295,17 @@ describe("the MCP server", () => {
         await new Promise((resolve) => setTimeout(resolve, 100));
         listing = await call(client, "list_instances");
       }
-      expect({ saved: /^slow\s+\S+\s+signed in/m.test(listing), stillActive: /^other\s+\S+\s+default, active/m.test(listing) }).toEqual({
-        saved: true,
-        stillActive: true,
+      expect({ slow: /^slow\s+\S+\s+signed in/m.test(listing), other: /^other\s+\S+\s+signed in/m.test(listing) }).toEqual({
+        slow: true,
+        other: true,
       });
     }, 90_000);
-  });
-
-  describe("when an older version saved installations in the plugin's data folder", () => {
-    beforeEach(() => {
-      mkdirSync(join(home, "plugin-data"), { recursive: true });
-      writeFileSync(join(home, "plugin-data", "instances.json"), JSON.stringify({ default: "fake", instances: [{ name: "fake", url: fake.mcpUrl }] }));
-    });
-
-    it("moves them to the saved folder and says so", async () => {
-      const client = await connect({ AGENTIC_QA_LEGACY_HOME: join(home, "plugin-data") });
-      const listing = await call(client, "list_instances");
-      expect({
-        moved: listing.includes(`Moved fake from the plugin's data folder to ${join(home, "data")}`),
-        listed: /^fake\s+\S+\s+default, active/m.test(listing),
-        folder: listing.endsWith(`Saved in ${join(home, "data")}`),
-      }).toEqual({ moved: true, listed: true, folder: true });
-    });
-
-    it("finds them in a later session that gets a new data folder", async () => {
-      const first = await connect({ AGENTIC_QA_LEGACY_HOME: join(home, "plugin-data") });
-      await call(first, "list_instances");
-      await first.close();
-
-      const second = await connect({ AGENTIC_QA_LEGACY_HOME: join(home, "another-session") });
-      expect(await call(second, "list_instances")).toMatch(/^fake\s+\S+\s+default, active/m);
-    });
   });
 
   describe("when Claude closes the connection during a sign-in", () => {
     beforeEach(() => {
       mkdirSync(join(home, "data"), { recursive: true });
-      writeFileSync(join(home, "data", "instances.json"), JSON.stringify({ default: "fake", instances: [{ name: "fake", url: fake.mcpUrl }] }));
+      writeFileSync(join(home, "data", "instances.json"), JSON.stringify({ instances: [{ name: "fake", url: fake.mcpUrl }] }));
     });
 
     it("exits instead of holding the sign-in port", async () => {

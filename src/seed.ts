@@ -43,13 +43,11 @@ export async function seedConfiguredInstance(store: Store, env: NodeJS.ProcessEn
 
     if (old) {
       file.instances = file.instances.map((instance) => (instance === old ? { name, url } : instance));
-      if (file.default === old.name) file.default = name;
       delete state.credentials[old.url];
       return { added: name, replaced: old.name };
     }
 
     file.instances.push({ name, url });
-    if (!file.default) file.default = name;
     return { added: name };
   });
 }
