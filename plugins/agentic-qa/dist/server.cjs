@@ -2984,7 +2984,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve.call(this, root, ref);
+      let _sch = resolve2.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
@@ -3011,7 +3011,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve(root, ref) {
+    function resolve2(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3875,7 +3875,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve(baseURI, relativeURI, options) {
+    function resolve2(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -4266,7 +4266,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve,
+      resolve: resolve2,
       resolveComponent,
       equal,
       serialize,
@@ -10606,7 +10606,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve) {
+function isRecursive(inst, stack, resolve2) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -10616,7 +10616,7 @@ function isRecursive(inst, stack, resolve) {
   let result = NONE;
   const check = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve);
+      const answer = isRecursive(child, stack, resolve2);
       if (answer > result)
         result = answer;
     }
@@ -10627,13 +10627,13 @@ function isRecursive(inst, stack, resolve) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve2) : NONE;
       if (child > answer)
         answer = child;
     }
     return answer;
   };
-  const merge2 = (answer) => {
+  const merge3 = (answer) => {
     if (answer > result)
       result = answer;
   };
@@ -10642,7 +10642,7 @@ function isRecursive(inst, stack, resolve) {
   switch (kind) {
     case "object": {
       const raw = rawShape(def);
-      merge2(raw ? shape(raw, true) : ASSUMED);
+      merge3(raw ? shape(raw, true) : ASSUMED);
       check(def.catchall);
       break;
     }
@@ -10691,8 +10691,8 @@ function isRecursive(inst, stack, resolve) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve ? inst._zod.innerType : void 0);
-      merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
+      const inner = def._cachedInner ?? (resolve2 ? inst._zod.innerType : void 0);
+      merge3(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
     // a leaf by choice: `parts` are regex fragments, not data positions
@@ -15790,7 +15790,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve) => setTimeout(resolve, pollInterval));
+        await new Promise((resolve2) => setTimeout(resolve2, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error2) {
@@ -15807,7 +15807,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       const earlyReject = (error2) => {
         reject(error2);
       };
@@ -15885,7 +15885,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve(parseResult.data);
+            resolve2(parseResult.data);
           }
         } catch (error2) {
           reject(error2);
@@ -16147,12 +16147,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve, interval);
+      const timeoutId = setTimeout(resolve2, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -17028,12 +17028,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve) => {
+    return new Promise((resolve2) => {
       const json = serializeMessage(message);
       if (this._stdout.write(json)) {
-        resolve();
+        resolve2();
       } else {
-        this._stdout.once("drain", resolve);
+        this._stdout.once("drain", resolve2);
       }
     });
   }
@@ -17411,10 +17411,10 @@ async function revoke(mcpUrl, credentials) {
   }
 }
 function listenOnLoopback(port) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve2, reject) => {
     const server2 = (0, import_node_http.createServer)();
     server2.once("error", reject);
-    server2.listen(port, "127.0.0.1", () => resolve({ server: server2, port: server2.address().port }));
+    server2.listen(port, "127.0.0.1", () => resolve2({ server: server2, port: server2.address().port }));
   });
 }
 function openableSignInUrl(url, issuer) {
@@ -17439,15 +17439,15 @@ function startLogin(mcpUrl, name) {
   const host = new URL(mcpUrl).host;
   let resolveUrl = noop;
   let rejectUrl = noop;
-  const authorizeUrl = new Promise((resolve, reject) => {
-    resolveUrl = resolve;
+  const authorizeUrl = new Promise((resolve2, reject) => {
+    resolveUrl = resolve2;
     rejectUrl = reject;
   });
   authorizeUrl.catch(noop);
   let resolveDone = noop;
   let rejectDone = noop;
-  const done = new Promise((resolve, reject) => {
-    resolveDone = resolve;
+  const done = new Promise((resolve2, reject) => {
+    resolveDone = resolve2;
     rejectDone = reject;
   });
   done.catch(noop);
@@ -17568,46 +17568,8 @@ function startLogin(mcpUrl, name) {
   };
 }
 
-// src/seed.ts
-function configuredUrl(env) {
-  for (const value of [env.AGENTIC_QA_URL, env.CLAUDE_PLUGIN_OPTION_MCP_URL]) {
-    const trimmed = value?.trim();
-    if (trimmed && !trimmed.includes("${")) return trimmed;
-  }
-  return void 0;
-}
-async function seedConfiguredInstance(store2, env) {
-  const raw = configuredUrl(env);
-  if (!raw) return {};
-  let url;
-  try {
-    url = normalizeMcpUrl(raw);
-  } catch (error2) {
-    return { error: error2 instanceof Error ? error2.message : String(error2) };
-  }
-  if (store2.configured() === url) return {};
-  return store2.update((state) => {
-    const file = state.instances;
-    if (file.configured === url) return {};
-    const previous = file.configured;
-    file.configured = url;
-    if (file.instances.some((instance) => instance.url === url)) return {};
-    const old = previous ? file.instances.find((instance) => instance.url === previous) : void 0;
-    const name = uniqueName(
-      defaultName(url),
-      file.instances.filter((instance) => instance !== old).map((instance) => instance.name)
-    );
-    if (old) {
-      file.instances = file.instances.map((instance) => instance === old ? { name, url } : instance);
-      if (file.default === old.name) file.default = name;
-      delete state.credentials[old.url];
-      return { added: name, replaced: old.name };
-    }
-    file.instances.push({ name, url });
-    if (!file.default) file.default = name;
-    return { added: name };
-  });
-}
+// src/legacy.ts
+var import_node_path3 = require("node:path");
 
 // src/store.ts
 var import_node_crypto2 = require("node:crypto");
@@ -17618,11 +17580,10 @@ var LOCK_WAIT_MS = 2e4;
 var LOCK_STALE_MS = 3e4;
 var LOCK_HEARTBEAT_MS = 5e3;
 var RENAME_RETRIES = 5;
-var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+var sleep = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 var blockFor = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 function defaultConfigDir(env = process.env) {
-  const configured = env.AGENTIC_QA_HOME;
-  return configured && !configured.includes("${") ? configured : (0, import_node_path2.join)((0, import_node_os.homedir)(), ".agentic-qa");
+  return env.AGENTIC_QA_HOME || (0, import_node_path2.join)((0, import_node_os.homedir)(), ".agentic-qa");
 }
 function addInstanceTo(file, instance, makeDefault) {
   const duplicate = file.instances.find((existing) => existing.url === instance.url && existing.name !== instance.name);
@@ -17656,6 +17617,12 @@ var Store = class {
   }
   credentials(url) {
     return this.readCredentials()[url];
+  }
+  snapshot() {
+    return { instances: this.readInstances(), credentials: this.readCredentials() };
+  }
+  erase() {
+    for (const name of ["instances.json", "credentials.json"]) (0, import_node_fs2.rmSync)((0, import_node_path2.join)(this.dir, name), { force: true });
   }
   takeWarnings() {
     return this.pendingWarnings.splice(0);
@@ -17821,12 +17788,88 @@ var Store = class {
   }
 };
 
+// src/legacy.ts
+function legacyDir(env) {
+  const dir = env.AGENTIC_QA_LEGACY_HOME?.trim();
+  return dir && !dir.includes("${") ? dir : void 0;
+}
+async function importLegacyData(store2, env) {
+  const from = legacyDir(env);
+  if (!from || (0, import_node_path3.resolve)(from) === (0, import_node_path3.resolve)(store2.dir)) return [];
+  const legacy = new Store(from);
+  const old = legacy.snapshot();
+  const hasData = old.instances.instances.length > 0 || Boolean(old.instances.configured);
+  const imported = hasData ? await store2.update((state) => merge2(state, old)) : [];
+  legacy.erase();
+  return imported;
+}
+function merge2(state, old) {
+  const file = state.instances;
+  const wasEmpty = file.instances.length === 0;
+  const imported = [];
+  let oldDefault;
+  for (const instance of old.instances.instances) {
+    const saved = file.instances.find((existing) => existing.url === instance.url);
+    const name = saved?.name ?? uniqueName(instance.name, file.instances.map((existing) => existing.name));
+    if (!saved) {
+      file.instances.push({ name, url: instance.url });
+      imported.push(name);
+    }
+    if (!state.credentials[instance.url] && old.credentials[instance.url]) state.credentials[instance.url] = old.credentials[instance.url];
+    if (instance.name === old.instances.default) oldDefault = name;
+  }
+  if (wasEmpty || !file.default) file.default = oldDefault ?? file.instances[0]?.name;
+  file.configured ??= old.instances.configured;
+  return imported;
+}
+
+// src/seed.ts
+function configuredUrl(env) {
+  for (const value of [env.AGENTIC_QA_URL, env.CLAUDE_PLUGIN_OPTION_MCP_URL]) {
+    const trimmed = value?.trim();
+    if (trimmed && !trimmed.includes("${")) return trimmed;
+  }
+  return void 0;
+}
+async function seedConfiguredInstance(store2, env) {
+  const raw = configuredUrl(env);
+  if (!raw) return {};
+  let url;
+  try {
+    url = normalizeMcpUrl(raw);
+  } catch (error2) {
+    return { error: error2 instanceof Error ? error2.message : String(error2) };
+  }
+  if (store2.configured() === url) return {};
+  return store2.update((state) => {
+    const file = state.instances;
+    if (file.configured === url) return {};
+    const previous = file.configured;
+    file.configured = url;
+    if (file.instances.some((instance) => instance.url === url)) return {};
+    const old = previous ? file.instances.find((instance) => instance.url === previous) : void 0;
+    const name = uniqueName(
+      defaultName(url),
+      file.instances.filter((instance) => instance !== old).map((instance) => instance.name)
+    );
+    if (old) {
+      file.instances = file.instances.map((instance) => instance === old ? { name, url } : instance);
+      if (file.default === old.name) file.default = name;
+      delete state.credentials[old.url];
+      return { added: name, replaced: old.name };
+    }
+    file.instances.push({ name, url });
+    if (!file.default) file.default = name;
+    return { added: name };
+  });
+}
+
 // src/upstream.ts
 var EXPIRY_MARGIN_MS = 3e4;
 var LIST_TIMEOUT_MS = 15e3;
 var CALL_TIMEOUT_MS = 12e4;
 var HEADERS = { "content-type": "application/json", accept: "application/json, text/event-stream" };
-var sleep2 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+var sleep2 = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 var noop2 = () => void 0;
 function parseBody(contentType, text2, id) {
   if (!contentType.includes("text/event-stream")) return JSON.parse(text2);
@@ -18012,12 +18055,12 @@ var lastListed = "";
 var activeName;
 var switches = 0;
 var server = new Server(
-  { name: "agentic-qa", version: "0.2.8" },
+  { name: "agentic-qa", version: "0.2.9" },
   { capabilities: { tools: { listChanged: true } }, instructions: INSTRUCTIONS }
 );
 var text = (message, isError = false) => ({ content: [{ type: "text", text: message }], isError });
 var errorMessage = (error2) => error2 instanceof Error ? error2.message : String(error2);
-var sleep3 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+var sleep3 = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
 var nameProperty = { type: "string", description: "The instance name, as shown by list_instances." };
 var ALWAYS_LOAD = { "anthropic/alwaysLoad": true };
 var managementToolDefinitions = [
@@ -18244,7 +18287,7 @@ async function listInstances() {
     return `${instance.name}  ${instance.url}  ${flags.join(", ")}`;
   });
   const pendingRows = pending.map(([name, { url }]) => `${name}  ${url}  sign-in in progress; saved once sign-in completes`);
-  return text([...notes, ...rows, ...pendingRows].join("\n"));
+  return text([...notes, ...rows, ...pendingRows, `Saved in ${store.dir}`].join("\n"));
 }
 async function finishAdd(instance, makeDefault, startedAt) {
   pendingAdds.delete(instance.name);
@@ -18491,6 +18534,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
   }
 });
 async function main() {
+  const imported = await importLegacyData(store, process.env).catch((error2) => {
+    notices.push(`The installations saved by an older version could not be moved to ${store.dir}: ${errorMessage(error2)}.`);
+    return [];
+  });
+  if (imported.length > 0) notices.push(`Moved ${imported.join(", ")} from the plugin's data folder to ${store.dir}.`);
   const seeded = await seedConfiguredInstance(store, process.env).catch((error2) => ({ error: errorMessage(error2) }));
   if ("error" in seeded && seeded.error) {
     notices.push(

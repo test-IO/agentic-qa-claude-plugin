@@ -172,7 +172,7 @@ describe("defaultConfigDir", () => {
     expect(defaultConfigDir({ AGENTIC_QA_HOME: "/data/agentic-qa" })).toBe("/data/agentic-qa");
   });
 
-  it("falls back to ~/.agentic-qa when the plugin data folder was not substituted", () => {
-    expect(defaultConfigDir({ AGENTIC_QA_HOME: "${CLAUDE_PLUGIN_DATA}" })).toBe(join(homedir(), ".agentic-qa"));
+  it("is ~/.agentic-qa in every app, so each session finds what an earlier one saved", () => {
+    expect(defaultConfigDir({})).toBe(join(homedir(), ".agentic-qa"));
   });
 });

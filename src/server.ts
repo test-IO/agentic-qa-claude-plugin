@@ -7,6 +7,7 @@ import {
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 import { NotSignedInError, UnavailableError } from "./oauth";
+import { importLegacyData } from "./legacy";
 import { seedConfiguredInstance } from "./seed";
 import { Store, type Instance } from "./store";
 import { Upstream, type SignInState } from "./upstream";
@@ -336,7 +337,7 @@ async function listInstances(): Promise<CallToolResult> {
     return `${instance.name}  ${instance.url}  ${flags.join(", ")}`;
   });
   const pendingRows = pending.map(([name, { url }]) => `${name}  ${url}  sign-in in progress; saved once sign-in completes`);
-  return text([...notes, ...rows, ...pendingRows].join("\n"));
+  return text([...notes, ...rows, ...pendingRows, `Saved in ${store.dir}`].join("\n"));
 }
 
 async function finishAdd(instance: Instance, makeDefault: boolean, startedAt: number): Promise<string> {
@@ -631,6 +632,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
 });
 
 async function main(): Promise<void> {
+  const imported = await importLegacyData(store, process.env).catch((error: unknown) => {
+    notices.push(`The installations saved by an older version could not be moved to ${store.dir}: ${errorMessage(error)}.`);
+    return [];
+  });
+  if (imported.length > 0) notices.push(`Moved ${imported.join(", ")} from the plugin's data folder to ${store.dir}.`);
+
   const seeded = await seedConfiguredInstance(store, process.env).catch((error: unknown) => ({ error: errorMessage(error) }));
   if ("error" in seeded && seeded.error) {
     notices.push(
