@@ -18,7 +18,6 @@ export interface Credentials {
 }
 
 export interface InstancesFile {
-  default?: string;
   configured?: string;
   instances: Instance[];
 }
@@ -42,14 +41,11 @@ export function defaultConfigDir(env: NodeJS.ProcessEnv = process.env): string {
   return env.AGENTIC_QA_HOME || join(homedir(), ".agentic-qa");
 }
 
-export function addInstanceTo(file: InstancesFile, instance: Instance, makeDefault: boolean): void {
+export function addInstanceTo(file: InstancesFile, instance: Instance): void {
   const duplicate = file.instances.find((existing) => existing.url === instance.url && existing.name !== instance.name);
   if (duplicate) throw new Error(`${instance.url} is already saved as "${duplicate.name}"`);
 
   file.instances = [...file.instances.filter((existing) => existing.name !== instance.name), instance];
-  if (makeDefault || !file.default || !file.instances.some((existing) => existing.name === file.default)) {
-    file.default = instance.name;
-  }
 }
 
 export class Store {
@@ -69,25 +65,12 @@ export class Store {
     return this.instances().find((instance) => instance.url === url);
   }
 
-  defaultName(): string | undefined {
-    const { default: name, instances } = this.readInstances();
-    return instances.some((instance) => instance.name === name) ? name : instances[0]?.name;
-  }
-
   configured(): string | undefined {
     return this.readInstances().configured;
   }
 
   credentials(url: string): Credentials | undefined {
     return this.readCredentials()[url];
-  }
-
-  snapshot(): State {
-    return { instances: this.readInstances(), credentials: this.readCredentials() };
-  }
-
-  erase(): void {
-    for (const name of ["instances.json", "credentials.json"]) rmSync(join(this.dir, name), { force: true });
   }
 
   takeWarnings(): string[] {
@@ -107,14 +90,8 @@ export class Store {
     });
   }
 
-  add(instance: Instance, makeDefault: boolean): Promise<void> {
-    return this.update((state) => addInstanceTo(state.instances, instance, makeDefault));
-  }
-
-  setDefault(name: string): Promise<void> {
-    return this.update((state) => {
-      state.instances.default = name;
-    });
+  add(instance: Instance): Promise<void> {
+    return this.update((state) => addInstanceTo(state.instances, instance));
   }
 
   remove(name: string): Promise<Instance | undefined> {
@@ -123,7 +100,6 @@ export class Store {
       if (!removed) return undefined;
 
       state.instances.instances = state.instances.instances.filter((instance) => instance.name !== name);
-      if (state.instances.default === name) state.instances.default = state.instances.instances[0]?.name;
       delete state.credentials[removed.url];
       return removed;
     });
@@ -228,7 +204,7 @@ export class Store {
 
   private readInstances(): InstancesFile {
     const file = this.read<Partial<InstancesFile>>("instances.json", {});
-    return { default: file.default, configured: file.configured, instances: file.instances ?? [] };
+    return { configured: file.configured, instances: file.instances ?? [] };
   }
 
   private readCredentials(): CredentialsFile {

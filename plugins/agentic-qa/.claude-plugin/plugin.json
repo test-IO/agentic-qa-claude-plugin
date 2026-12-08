@@ -1,8 +1,8 @@
 {
   "name": "agentic-qa",
   "displayName": "Agentic QA",
-  "version": "0.2.13",
-  "description": "Connect Claude to any Agentic QA installation by its MCP URL, save several and switch between them",
+  "version": "0.3.0",
+  "description": "Connect Claude to any Agentic QA installation by its MCP URL, save several and choose one per conversation",
   "author": {
     "name": "Agentic QA",
     "url": "https://github.com/test-IO/agentic-qa-claude-plugin"
@@ -20,7 +20,7 @@
     "mcp_url": {
       "type": "string",
       "title": "Agentic QA Server URL",
-      "description": "Optional: leave empty to paste it to Claude later. In Agentic QA open the user menu (top right) > User Settings > Connect AI Assistant and copy the Server URL; it ends in /mcp. It becomes your default installation, and you can ask Claude to add others. Restart Claude Code after changing it.",
+      "description": "Optional: leave empty to paste it to Claude later. In Agentic QA open the user menu (top right) > User Settings > Connect AI Assistant and copy the Server URL; it ends in /mcp. You can ask Claude to add others. Restart Claude Code after changing it.",
       "required": false
     }
   },

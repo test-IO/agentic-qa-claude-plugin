@@ -1,6 +1,6 @@
 # Agentic QA for Claude
 
-Connects Claude to your Agentic QA installations by their Server URL. Save one or several, sign in to each in the browser, and switch between them. Each installation keeps its own sign-in; this plugin only stores the URLs and your own sign-in on your computer.
+Connects Claude to your Agentic QA installations by their Server URL. Save one or several and sign in to each in the browser. Each conversation chooses which installation it works on, so one can work on production while another works on staging. Each installation keeps its own sign-in; this plugin only stores the URLs and your own sign-in on your computer.
 
 ## Install
 
@@ -35,18 +35,17 @@ In your Agentic QA installation, open the user menu at the top right, choose **U
 
 ## Use
 
-Ask Claude to connect, or run `/agentic-qa:connect`. It explains where to find the URL and asks for it; `/agentic-qa:connect <url>` adds it directly, `/agentic-qa:use <name>` switches, and `/agentic-qa:sign-out` signs out. A browser window opens once per installation to sign in.
+Ask Claude to connect, or run `/agentic-qa:connect`. It explains where to find the URL and asks for it; `/agentic-qa:connect <url>` adds it directly, `/agentic-qa:use <name>` works on a saved installation for the rest of the conversation, and `/agentic-qa:sign-out` signs out. A browser window opens once per installation to sign in.
 
 | Tool | What it does |
 |---|---|
-| `list_instances` | Saved installations, the default, the active one, sign-in and tool state |
-| `add_instance` | Save a URL, sign in, make it active (the first one becomes the default) |
-| `use_instance` | Switch for this session, optionally make it the default |
+| `list_instances` | Saved installations, sign-in and tool state |
+| `add_instance` | Save a URL and sign in |
 | `remove_instance` | Forget an installation and revoke its sign-in |
 | `sign_in` | Sign in again |
 | `sign_out` | Sign out of one or every installation and revoke the sign-in there; the URLs stay saved |
 
-All other tools come from the active installation and appear after sign-in.
+All other tools come from your installations and appear after sign-in. Each takes an `instance` argument naming the installation to run on; Claude passes the one you chose in the conversation, and asks which when several are saved and you have not chosen one. Every result ends with the installation it came from, such as `From Agentic QA "staging" (mcp-staging.example.com)`.
 
 **Working over SSH or in a container:** the browser cannot reach the sign-in listener on the remote machine, so the page it ends on after signing in does not load. Copy that page's address (it starts with `http://127.0.0.1:53682/callback`) and paste it to Claude; it finishes the sign-in. Alternatively forward the port before signing in: `ssh -L 53682:127.0.0.1:53682 <host>`.
 
@@ -84,9 +83,7 @@ If you uninstall without signing out, each sign-in still expires at its installa
 
 ## Where things are stored
 
-Everything is saved in `~/.agentic-qa/` in your home folder (`%USERPROFILE%\.agentic-qa\` on Windows): `instances.json` (names, URLs, default) and `credentials.json` (sign-in tokens, readable only by you on macOS and Linux; on Windows your user profile's permissions apply). Claude Code, Cowork sessions and the extension share it, so an installation added in one is there in every new session. `list_instances` shows the folder.
-
-Versions before 0.2.9 saved into the plugin's data folder, which Cowork replaces in every session. The first start of a newer version moves what is there into `~/.agentic-qa/`.
+Everything is saved in `~/.agentic-qa/` in your home folder (`%USERPROFILE%\.agentic-qa\` on Windows): `instances.json` (names and URLs) and `credentials.json` (sign-in tokens, readable only by you on macOS and Linux; on Windows your user profile's permissions apply). Claude Code, Cowork sessions and the extension share it, so an installation added in one is there in every new session. `list_instances` shows the folder.
 
 An access token lasts one hour and is renewed automatically; each renewal replaces the saved refresh token, and the installation revokes the old one. A sign-in that is not used for 30 days is revoked by the installation, and Claude asks you to sign in again.
 

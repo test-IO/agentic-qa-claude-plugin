@@ -19,42 +19,26 @@ describe("Store", () => {
 
   it("starts empty", () => {
     expect(store.instances()).toEqual([]);
-    expect(store.defaultName()).toBeUndefined();
   });
 
-  it("makes the first instance the default and keeps it when another is added", async () => {
-    await store.add({ name: "a", url: "https://a/mcp" }, false);
-    await store.add({ name: "b", url: "https://b/mcp" }, false);
-    expect(store.defaultName()).toBe("a");
-  });
-
-  it("moves the default when asked", async () => {
-    await store.add({ name: "a", url: "https://a/mcp" }, false);
-    await store.add({ name: "b", url: "https://b/mcp" }, true);
-    expect(store.defaultName()).toBe("b");
-    await store.setDefault("a");
-    expect(store.defaultName()).toBe("a");
+  it("keeps instances in the order they were added", async () => {
+    await store.add({ name: "a", url: "https://a/mcp" });
+    await store.add({ name: "b", url: "https://b/mcp" });
+    expect(store.instances().map((instance) => instance.name)).toEqual(["a", "b"]);
   });
 
   it("rejects the same URL under another name", async () => {
-    await store.add({ name: "a", url: "https://a/mcp" }, false);
-    await expect(store.add({ name: "b", url: "https://a/mcp" }, false)).rejects.toThrow('already saved as "a"');
+    await store.add({ name: "a", url: "https://a/mcp" });
+    await expect(store.add({ name: "b", url: "https://a/mcp" })).rejects.toThrow('already saved as "a"');
   });
 
   it("finds an instance by URL", async () => {
-    await store.add({ name: "a", url: "https://a/mcp" }, false);
+    await store.add({ name: "a", url: "https://a/mcp" });
     expect(store.findByUrl("https://a/mcp")?.name).toBe("a");
   });
 
-  it("falls back to the first instance when the default was removed", async () => {
-    await store.add({ name: "a", url: "https://a/mcp" }, false);
-    await store.add({ name: "b", url: "https://b/mcp" }, true);
-    await store.remove("b");
-    expect(store.defaultName()).toBe("a");
-  });
-
   it("removing an instance also removes its credentials", async () => {
-    await store.add({ name: "a", url: "https://a/mcp" }, false);
+    await store.add({ name: "a", url: "https://a/mcp" });
     await store.saveCredentials("https://a/mcp", credentials);
     await store.remove("a");
     expect(store.credentials("https://a/mcp")).toBeUndefined();

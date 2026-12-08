@@ -1,12 +1,14 @@
 ---
-description: Switch to a saved Agentic QA installation
-argument-hint: <saved-name> [default]
+description: Work on a saved Agentic QA installation for the rest of this conversation
+argument-hint: <saved-name>
 ---
 
 Arguments: $ARGUMENTS
 
-A name was given: call `use_instance` with it, and pass `make_default: true` if the arguments also say "default". If it answers "No instance named", show the names it lists and ask which one.
+Call `list_instances`.
 
-No name: call `list_instances`. If exactly one other instance is saved, switch to it; otherwise ask which one.
+- A name was given and it is listed: from now on in this conversation, pass it as `instance` to every Agentic QA tool, until the user chooses another. Say so in one line. If it is listed as not signed in, say a browser window will open and call `sign_in` with the name.
+- A name was given but it is not listed: show the saved names and ask which one.
+- No name: if exactly one installation is saved, use it and pass it as `instance`; otherwise show the saved names and ask which one.
 
-`use_instance` may open a browser window to sign in; say so in the same message as the call. If the result contains a sign-in link, show it, and when the user says they are done, call `list_instances` to confirm.
+The choice lasts for this conversation only; other conversations choose their own. If `sign_in` returns a sign-in link, show it, and when the user says they are done, call `list_instances` to confirm.

@@ -6,8 +6,7 @@
         "${CLAUDE_PLUGIN_ROOT}/dist/launch.cjs"
       ],
       "env": {
-        "AGENTIC_QA_URL": "${user_config.mcp_url}",
-        "AGENTIC_QA_LEGACY_HOME": "${CLAUDE_PLUGIN_DATA}"
+        "AGENTIC_QA_URL": "${user_config.mcp_url}"
       }
     }
   }
