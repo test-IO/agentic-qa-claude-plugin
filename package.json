@@ -1,6 +1,6 @@
 {
   "name": "agentic-qa-claude-plugin",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "private": true,
   "type": "module",
   "description": "Claude plugin and desktop extension that connects to any Agentic QA installation by URL",
