@@ -1,7 +1,7 @@
 {
   "name": "agentic-qa",
   "displayName": "Agentic QA",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Connect Claude to any Agentic QA installation by its MCP URL, save several and choose one per conversation",
   "author": {
     "name": "Agentic QA",

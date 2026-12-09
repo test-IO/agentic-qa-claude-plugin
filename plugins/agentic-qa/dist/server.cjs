@@ -17995,7 +17995,7 @@ var loading = /* @__PURE__ */ new Map();
 var retries = /* @__PURE__ */ new Map();
 var lastListed = "";
 var server = new Server(
-  { name: "agentic-qa", version: "0.3.2" },
+  { name: "agentic-qa", version: "0.3.3" },
   { capabilities: { tools: { listChanged: true } }, instructions: INSTRUCTIONS }
 );
 var text = (message, isError = false) => ({ content: [{ type: "text", text: message }], isError });
