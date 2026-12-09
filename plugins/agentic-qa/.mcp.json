@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "agentic-qa": {
+    "agentic-qa-proxy": {
       "command": "node",
       "args": [
         "${CLAUDE_PLUGIN_ROOT}/dist/launch.cjs"
