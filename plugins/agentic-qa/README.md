@@ -23,7 +23,7 @@ Then restart Claude Code.
 
 To install from a file instead, download `agentic-qa.zip` from the latest release and choose **Add > Upload plugin**; it is not tied to the marketplace, so a new version means uploading the newer zip.
 
-The plugin's tools run on your computer, so they work in Cowork sessions on your computer and in Claude Code. They are not available in the Chat tab or in Cowork tasks that run in the cloud.
+The plugin's server runs on your computer, so its tools work in the Claude desktop app, in chats and Cowork sessions, and in Claude Code. Claude lists it as the local MCP server `agentic-qa-proxy`.
 
 **Claude Desktop extension only** — download `agentic-qa.mcpb` from the latest release and open it. Claude Desktop runs extensions with its own Node.js. It adds the tools to every chat, without the skill and the `/agentic-qa:` commands.
 
