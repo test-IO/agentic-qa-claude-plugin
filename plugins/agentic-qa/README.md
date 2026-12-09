@@ -21,6 +21,8 @@ Then restart Claude Code.
 2. Click **Add**, choose **Add marketplace** and enter `test-IO/agentic-qa-claude-plugin`.
 3. Find **Agentic QA** in the marketplace and install it.
 
+**Plugins** in the sidebar (also under **Settings > Plugins**) lists your plugins, connectors and Desktop extensions; the steps below start there.
+
 To install from a file instead, download `agentic-qa.zip` from the latest release and choose **Add > Upload plugin**; it is not tied to the marketplace, so a new version means uploading the newer zip.
 
 The plugin's server runs on your computer, so its tools work in the Claude desktop app, in chats and Cowork sessions, and in Claude Code. Claude lists it as the local MCP server `agentic-qa-proxy`.
@@ -29,7 +31,7 @@ The plugin's server runs on your computer, so its tools work in the Claude deskt
 
 Claude Code and the extension ask for an optional Server URL during installation; in the Claude desktop app, the plugin's page has it on its **Settings** tab. Leave it empty to give it to Claude later.
 
-**If the tools do not show up:** Node.js 20 or newer must be installed (`node --version`). Restart Claude Code, or quit and reopen the desktop app and start a new chat. In Claude Code, `/mcp` shows the error of `plugin:agentic-qa:agentic-qa-proxy`. In the desktop app, **Settings > Plugins** should list **agentic-qa plugin: agentic-qa-proxy** as a local MCP server, and the logs in `~/Library/Logs/Claude` (macOS) or `%APPDATA%\Claude\logs` (Windows) say why it did not start.
+**If the tools do not show up:** Node.js 20 or newer must be installed (`node --version`). Restart Claude Code, or quit and reopen the desktop app and start a new chat. In Claude Code, `/mcp` shows the error of `plugin:agentic-qa:agentic-qa-proxy`. In the desktop app, **Plugins** in the sidebar should list **agentic-qa plugin: agentic-qa-proxy** as a local MCP server, and the logs in `~/Library/Logs/Claude` (macOS) or `%APPDATA%\Claude\logs` (Windows) say why it did not start.
 
 ## Find the Server URL
 
@@ -64,14 +66,14 @@ All other tools come from your installations and appear after sign-in. Each take
 
 - Claude Code: `/plugin configure agentic-qa@agentic-qa`, or `echo '{"mcp_url":"https://…/mcp"}' | claude plugin configure agentic-qa@agentic-qa --values-stdin`. Restart Claude Code.
 - Claude desktop app plugin: open Agentic QA on the **Plugins** page and change it on the **Settings** tab.
-- Only if you installed `agentic-qa.mcpb` as a Desktop extension: open it in **Settings > Plugins** (**Settings > Extensions** in older versions).
+- Only if you installed `agentic-qa.mcpb` as a Desktop extension: open it in **Plugins** (**Settings > Extensions** in older versions).
 
 The configured URL is added once. Removing it with `remove_instance` keeps it removed until the setting changes; changing the setting replaces the instance it added.
 
 ## Update
 
 - Claude Code: `/plugin marketplace update agentic-qa`, then `/plugin update agentic-qa@agentic-qa`, then restart. Third-party marketplaces do not update automatically unless you turn that on in `/plugin`.
-- Claude desktop app plugin: in **Settings > Plugins**, open the **⋯** menu next to Agentic QA and choose **Check for updates**, or click **Update** on the plugin's page. If you uploaded `agentic-qa.zip`, upload the newer one.
+- Claude desktop app plugin: in **Plugins**, open the **⋯** menu next to Agentic QA and choose **Check for updates**, or click **Update** on the plugin's page. If you uploaded `agentic-qa.zip`, upload the newer one.
 - Only if you installed `agentic-qa.mcpb`: open the newer `agentic-qa.mcpb`.
 
 ## Uninstall
@@ -79,8 +81,8 @@ The configured URL is added once. Removing it with `remove_instance` keeps it re
 Uninstalling cannot reach your installations, so sign out first: ask Claude to sign out of Agentic QA, or run `/agentic-qa:sign-out` (`/sign-out` in the Claude desktop app). Each installation then revokes your sign-in.
 
 - Claude Code: `/plugin uninstall agentic-qa@agentic-qa` (and `/plugin marketplace remove agentic-qa`).
-- Claude desktop app plugin: in **Settings > Plugins**, open the **⋯** menu next to Agentic QA and choose **Remove**.
-- Only if you installed `agentic-qa.mcpb` as a Desktop extension: remove it from its **⋯** menu in **Settings > Plugins** (**Settings > Extensions** in older versions). The plugin itself is never listed under Extensions.
+- Claude desktop app plugin: in **Plugins**, open the **⋯** menu next to Agentic QA and choose **Remove**.
+- Only if you installed `agentic-qa.mcpb` as a Desktop extension: remove it from its **⋯** menu in **Plugins** (**Settings > Extensions** in older versions). The plugin itself is never listed under Extensions.
 
 Then delete the `~/.agentic-qa` folder; uninstalling leaves it in place.
 

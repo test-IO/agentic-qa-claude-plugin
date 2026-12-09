@@ -34,7 +34,7 @@ Each conversation chooses its own installation, so one conversation can work on 
 - "Cannot reach", "did not answer" or "temporarily unavailable": the installation is down or not reachable from this computer; the URL may be right. Retry only when the user says it should work.
 - "tools failed to load": show the reason; signing in again will not help.
 - Rejected right after sign-in: the account may lack access; the user should ask the installation's administrator. Do not sign in again.
-- No agentic-qa tools at all: the server did not start. In Claude Code, run `node --version`; Node.js 20 or newer is required (https://nodejs.org), then restart Claude Code. Otherwise ask the user to open `/mcp` and read the error of `plugin:agentic-qa:agentic-qa-proxy`. In the Claude desktop app: Node.js 20 or newer must be installed (https://nodejs.org); then quit and reopen the app and start a new chat. Settings > Plugins should list "agentic-qa plugin: agentic-qa-proxy" as a local MCP server, and the app's logs (~/Library/Logs/Claude on macOS, %APPDATA%\Claude\logs on Windows) say why it did not start.
+- No agentic-qa tools at all: the server did not start. In Claude Code, run `node --version`; Node.js 20 or newer is required (https://nodejs.org), then restart Claude Code. Otherwise ask the user to open `/mcp` and read the error of `plugin:agentic-qa:agentic-qa-proxy`. In the Claude desktop app: Node.js 20 or newer must be installed (https://nodejs.org); then quit and reopen the app and start a new chat. Plugins in the sidebar (or Settings > Plugins) should list "agentic-qa plugin: agentic-qa-proxy" as a local MCP server, and the app's logs (~/Library/Logs/Claude on macOS, %APPDATA%\Claude\logs on Windows) say why it did not start.
 
 ## Rules
 
