@@ -105,7 +105,7 @@ export function callbackPage({ ok, name, host, error }: CallbackPage): string {
   h1 { margin: 18px 0 8px; font-size: 22px; line-height: 1.3; font-weight: 650; }
   p { margin: 0; color: var(--muted); }
   strong { color: var(--text); font-weight: 600; }
-  .host { margin-top: 14px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); word-break: break-all; }
+  .host { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
   code { padding: 1px 6px; border-radius: 6px; background: var(--code); font-size: 14px; }
   footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
 </style>
