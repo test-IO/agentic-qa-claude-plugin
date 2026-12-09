@@ -35,7 +35,9 @@ In your Agentic QA installation, open the user menu at the top right, choose **U
 
 ## Use
 
-Ask Claude to connect, or run `/agentic-qa:connect`. It explains where to find the URL and asks for it; `/agentic-qa:connect <url>` adds it directly, `/agentic-qa:use <name>` works on a saved installation for the rest of the conversation, and `/agentic-qa:sign-out` signs out. A browser window opens once per installation to sign in.
+Ask Claude to connect, for example "Connect to Agentic QA at https://…/mcp", or run `/agentic-qa:connect`. It explains where to find the URL and asks for it; `/agentic-qa:connect <url>` adds it directly, and `/agentic-qa:sign-out` signs out. In the Claude desktop app, pick these commands from the `/` menu, where they are listed as `/connect` and `/sign-out`. A browser window opens once per installation to sign in.
+
+With several installations saved, tell Claude which one to work on, such as "use staging"; the choice lasts for the conversation.
 
 | Tool | What it does |
 |---|---|
