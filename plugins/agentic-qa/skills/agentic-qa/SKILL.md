@@ -5,7 +5,7 @@ description: This skill should be used when the user works with Agentic QA from 
 
 # Agentic QA
 
-The `agentic-qa` MCP server connects Claude to Agentic QA installations. Each has its own MCP URL and sign-in; the saved URLs live on this computer. The installation's own tools appear once an installation is signed in. Every one of them requires an `instance` argument naming the saved installation to run on, and every result ends with a line saying which installation it came from. The server's instructions and tool results say what to do next; this skill covers the order.
+The plugin's local MCP server, `agentic-qa-proxy`, connects Claude to Agentic QA installations. Each has its own MCP URL and sign-in; the saved URLs live on this computer. The installation's own tools appear once an installation is signed in. Every one of them requires an `instance` argument naming the saved installation to run on, and every result ends with a line saying which installation it came from. The server's instructions and tool results say what to do next; this skill covers the order.
 
 ## Choosing the installation
 
@@ -19,7 +19,7 @@ Each conversation chooses its own installation, so one conversation can work on 
   - The user pastes a URL: call `add_instance` with it, then work on that installation; if the URL is already saved, it says under which name.
   - The user wants to add another installation without giving a URL: show the steps from the server instructions and ask for the Server URL.
   - The user asks to remove or forget one: call `remove_instance`.
-  - The user asks to sign out or log out, or is about to uninstall the plugin: call `sign_out`, without a name unless they mean one installation. It revokes the sign-ins; uninstalling alone does not.
+  - The user asks to sign out or log out, or is about to uninstall the plugin: call `sign_out`, without a name unless they mean one installation. It revokes the sign-ins; uninstalling alone does not. If they are uninstalling, then tell them the next step: in Claude Code `/plugin uninstall agentic-qa@agentic-qa`; in the Claude desktop app Plugins in the sidebar, the ⋯ menu next to Agentic QA, Remove. Afterwards they can delete the `~/.agentic-qa` folder, which holds the saved installations.
 
 ## Sign-in
 
@@ -34,7 +34,7 @@ Each conversation chooses its own installation, so one conversation can work on 
 - "Cannot reach", "did not answer" or "temporarily unavailable": the installation is down or not reachable from this computer; the URL may be right. Retry only when the user says it should work.
 - "tools failed to load": show the reason; signing in again will not help.
 - Rejected right after sign-in: the account may lack access; the user should ask the installation's administrator. Do not sign in again.
-- No agentic-qa tools at all: the server did not start. In Claude Code, run `node --version`; Node.js 20 or newer is required (https://nodejs.org), then restart Claude Code. Otherwise ask the user to open `/mcp` and read the agentic-qa error.
+- No agentic-qa tools at all: the server did not start. In Claude Code, run `node --version`; Node.js 20 or newer is required (https://nodejs.org), then restart Claude Code. Otherwise ask the user to open `/mcp` and read the error of `plugin:agentic-qa:agentic-qa-proxy`. In the Claude desktop app, ask the user to check that Node.js 20 or newer is installed (https://nodejs.org), then to quit and reopen the app and start a new chat. Plugins in the sidebar (or Settings > Plugins) should list "agentic-qa plugin: agentic-qa-proxy" as a local MCP server, and the app's logs (~/Library/Logs/Claude on macOS, %APPDATA%\Claude\logs on Windows) say why it did not start.
 
 ## Rules
 
