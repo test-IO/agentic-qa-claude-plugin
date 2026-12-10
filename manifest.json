@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "agentic-qa",
   "display_name": "Agentic QA",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Connect Claude to any Agentic QA installation by its MCP URL, save several and choose one per conversation",
   "long_description": "Saves the MCP URLs of your Agentic QA installations on this computer, signs you in to each one in the browser and lets each conversation choose which one it works on. The installation's own tools (such as projects, test sets, checks and test sessions) appear after sign-in. Sign-in tokens are stored in ~/.agentic-qa/credentials.json, readable only by you, and are sent only to the installation that issued them. Before uninstalling, ask Claude to sign out of Agentic QA so each installation revokes your sign-in.",
   "author": {
