@@ -132,14 +132,20 @@ const managementNames = new Set(managementTools.map((tool) => tool.name));
 function withInstanceArgument(tool: Tool, names: string[]): Tool {
   const schema = tool.inputSchema;
   const required = (schema.required ?? []).filter((key) => key !== INSTANCE);
-  const instance = {
-    type: "string",
-    enum: names,
-    description: `The saved Agentic QA installation to run this on: the one the user chose in this conversation. With several saved and none chosen, ask the user which (saved: ${names.join(", ")}).`,
-  };
+  const inputSchema = (description: string) => ({
+    ...schema,
+    properties: { ...schema.properties, [INSTANCE]: { type: "string", enum: names, description } },
+    required: [...required, INSTANCE],
+  });
+  if (names.length === 1) return { ...tool, inputSchema: inputSchema("The saved Agentic QA installation to run this on.") };
+
+  const choice =
+    `Several Agentic QA installations are saved (${names.join(", ")}). Never choose one yourself, not even the first or the likeliest: ` +
+    "unless the user named one in this conversation, ask them which before calling this tool.";
   return {
     ...tool,
-    inputSchema: { ...schema, properties: { ...schema.properties, [INSTANCE]: instance }, required: [...required, INSTANCE] },
+    description: [choice, tool.description].filter(Boolean).join("\n\n"),
+    inputSchema: inputSchema(`The installation the user named in this conversation. ${choice}`),
   };
 }
 

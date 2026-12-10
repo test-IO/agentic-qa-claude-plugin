@@ -147,6 +147,12 @@ describe("the MCP server", () => {
       expect({ names: schema.properties.instance.enum, required: schema.required }).toEqual({ names: ["fake"], required: ["instance"] });
     });
 
+    it("keeps the installation's own tool description", async () => {
+      const client = await connect();
+      const { tools } = await client.listTools();
+      expect(tools.find((tool) => tool.name === "list_projects")?.description).toEqual("List projects");
+    });
+
     it("runs a tool there without passing instance on", async () => {
       const client = await connect();
       await call(client, "list_projects", { instance: "fake", page: 2 });
@@ -187,6 +193,20 @@ describe("the MCP server", () => {
         count: 1,
         names: ["prod", "staging"],
         required: ["instance"],
+      });
+    });
+
+    it("tells Claude in each tool and its instance argument to ask which installation unless the user named one", async () => {
+      const client = await connect();
+      const { tools } = await client.listTools();
+      const tool = tools.find((listed) => listed.name === "list_projects");
+      const instance = (tool?.inputSchema as { properties: Record<string, { description: string }> }).properties.instance;
+      const rule =
+        "Several Agentic QA installations are saved (prod, staging). Never choose one yourself, not even the first or the likeliest: " +
+        "unless the user named one in this conversation, ask them which before calling this tool.";
+      expect({ tool: tool?.description, instance: instance.description }).toEqual({
+        tool: `${rule}\n\nList projects`,
+        instance: `The installation the user named in this conversation. ${rule}`,
       });
     });
 
