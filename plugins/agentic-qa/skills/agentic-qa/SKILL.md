@@ -7,6 +7,8 @@ description: This skill should be used when the user works with Agentic QA from 
 
 The plugin's local MCP server, `agentic-qa-proxy`, connects Claude to Agentic QA installations. Each has its own MCP URL and sign-in; the saved URLs live on this computer. The installation's own tools appear once an installation is signed in. Every one of them requires an `instance` argument naming the saved installation to run on, and every result ends with a line saying which installation it came from. The server's instructions and tool results say what to do next; this skill covers the order.
 
+Agentic QA tools that take no `instance` argument come from a custom connector the user added for chats, not from this plugin: call them as they are, and the rest of this skill does not apply to them.
+
 ## Choosing the installation
 
 Each conversation chooses its own installation, so one conversation can work on production while another works on staging.
@@ -34,7 +36,7 @@ Each conversation chooses its own installation, so one conversation can work on 
 - "Cannot reach", "did not answer" or "temporarily unavailable": the installation is down or not reachable from this computer; the URL may be right. Retry only when the user says it should work.
 - "tools failed to load": show the reason; signing in again will not help.
 - Rejected right after sign-in: the account may lack access; the user should ask the installation's administrator. Do not sign in again.
-- No agentic-qa tools at all: the server did not start. In Claude Code, run `node --version`; Node.js 20 or newer is required (https://nodejs.org), then restart Claude Code. Otherwise ask the user to open `/mcp` and read the error of `plugin:agentic-qa:agentic-qa-proxy`. In the Claude desktop app, ask the user to check that Node.js 20 or newer is installed (https://nodejs.org), then to quit and reopen the app and start a new chat. Plugins in the sidebar (or Settings > Plugins) should list "agentic-qa plugin: agentic-qa-proxy" as a local MCP server, and the app's logs (~/Library/Logs/Claude on macOS, %APPDATA%\Claude\logs on Windows) say why it did not start.
+- No agentic-qa tools at all: the server is not running. In a regular chat (Claude desktop app, web or mobile) it never runs: plugins load only their skills and commands there. If this may be a regular chat, say that the plugin's tools work in a Cowork task and in Claude Code, and that to use Agentic QA in chats the user can add the installation's Server URL as a custom connector (Settings > Connectors > Add custom connector); where that option is greyed out, only an organization owner can add it, in Organization settings > Connectors, and members then choose Connect on it. Otherwise the server did not start. In Claude Code, run `node --version`; Node.js 20 or newer is required (https://nodejs.org), then restart Claude Code. Otherwise ask the user to open `/mcp` and read the error of `plugin:agentic-qa:agentic-qa-proxy`. In a Cowork task, ask the user to check that Node.js 20 or newer is installed (https://nodejs.org), then to quit and reopen the app and start a new task. Plugins in the sidebar (or Settings > Plugins) should list "agentic-qa plugin: agentic-qa-proxy" as a local MCP server, and the app's logs (~/Library/Logs/Claude on macOS, %APPDATA%\Claude\logs on Windows) say why it did not start.
 
 ## Rules
 

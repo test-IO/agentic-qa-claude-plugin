@@ -15,23 +15,33 @@ Choose **Install for you (user scope)**: your installations and sign-ins are you
 
 Then restart Claude Code.
 
-**Claude desktop app (macOS and Windows)** — needs Node.js 20 or newer (https://nodejs.org); the app does not bring its own for plugins. The steps are the same on both systems:
+**Claude desktop app, Cowork (macOS and Windows)** — needs Node.js 20 or newer (https://nodejs.org); the app does not bring its own for plugins. The steps are the same on both systems:
 
 1. Open **Plugins** in the sidebar. Older versions call it **Customize**: open it, then **Plugins**.
 2. Click **Add**, choose **Add marketplace** and enter `test-IO/agentic-qa-claude-plugin`.
-3. Find **Agentic QA** in the marketplace and install it.
+3. Find **Agentic QA** in the marketplace and install it, then start a new Cowork task.
 
 **Plugins** in the sidebar (also under **Settings > Plugins**) lists your plugins, connectors and Desktop extensions; the steps below start there.
 
 To install from a file instead, download `agentic-qa.zip` from the latest release and choose **Add > Upload plugin**; it is not tied to the marketplace, so a new version means uploading the newer zip.
 
-The plugin's server runs on your computer, so its tools work in the Claude desktop app, in chats and Cowork sessions, and in Claude Code. Claude lists it as the local MCP server `agentic-qa-proxy`.
+**Where the tools work:** the plugin's server runs on your computer, so its tools work in Cowork and in Claude Code, not in regular chats. Claude lists it as the local MCP server `agentic-qa-proxy`. Install the plugin in each place you use it: an install from the **Plugins** page covers Cowork, and Claude Code, in the terminal or in the desktop app's Code tab, needs its own install with the commands above. The saved installations and sign-ins are shared, so you sign in to each installation only once.
+
+**Regular chats (desktop app, web and mobile)** — a plugin cannot start its server in a chat, so add the installation as a custom connector instead:
+
+1. Open **Settings > Connectors**, choose **Add custom connector**, name it Agentic QA and enter the Server URL (see [Find the Server URL](#find-the-server-url)).
+2. Choose **Connect** and sign in with your Agentic QA account.
+3. In a chat, turn Agentic QA on from the **+** button.
+
+**Add custom connector** greyed out, with "Ask an organization owner to add custom connectors": in your organization only owners add connectors. An owner adds it once for everyone in **Organization settings > Connectors** (**Add > Custom**, with the Server URL). Each member then finds Agentic QA, marked **Custom**, under **Customize > Connectors** and chooses **Connect** to sign in with their own Agentic QA account.
+
+A connector reaches one installation: add one per installation, each with its own name. Claude connects to it from Anthropic's cloud, so the installation must be reachable from the internet.
 
 **Claude Desktop extension, instead of the plugin** — download `agentic-qa.mcpb` from the latest release and open it. Claude Desktop runs extensions with its own Node.js, so it needs no Node.js install. It adds the same tools, without the skill and the commands. Install either the plugin or the extension, not both: with both, every tool is there twice.
 
 Claude Code and the extension ask for an optional Server URL during installation; in the Claude desktop app, the plugin's page has it on its **Settings** tab. Leave it empty to give it to Claude later.
 
-**If the tools do not show up:** Node.js 20 or newer must be installed (`node --version`). Restart Claude Code, or quit and reopen the desktop app and start a new chat. In Claude Code, `/mcp` shows the error of `plugin:agentic-qa:agentic-qa-proxy`. In the desktop app, **Plugins** in the sidebar should list **agentic-qa plugin: agentic-qa-proxy** as a local MCP server, and the logs in `~/Library/Logs/Claude` (macOS) or `%APPDATA%\Claude\logs` (Windows) say why it did not start.
+**If the tools do not show up:** in a regular chat they never do; use a Cowork task, or the connector above. Otherwise Node.js 20 or newer must be installed (`node --version`). Restart Claude Code, or quit and reopen the desktop app and start a new Cowork task. In Claude Code, `/mcp` shows the error of `plugin:agentic-qa:agentic-qa-proxy`. In the desktop app, **Plugins** in the sidebar should list **agentic-qa plugin: agentic-qa-proxy** as a local MCP server, and the logs in `~/Library/Logs/Claude` (macOS) or `%APPDATA%\Claude\logs` (Windows) say why it did not start.
 
 ## Find the Server URL
 
@@ -39,7 +49,7 @@ In your Agentic QA installation, open the user menu at the top right, choose **U
 
 ## Use
 
-Ask Claude to connect, for example "Connect to Agentic QA at https://…/mcp", or run `/agentic-qa:connect`. It explains where to find the URL and asks for it; `/agentic-qa:connect <url>` adds it directly, and `/agentic-qa:sign-out` signs out. In the Claude desktop app, pick these commands from the `/` menu, where they are listed as `/connect` and `/sign-out`. A browser window opens once per installation to sign in.
+In a Cowork task or Claude Code, ask Claude to connect, for example "Connect to Agentic QA at https://…/mcp", or run `/agentic-qa:connect`. It explains where to find the URL and asks for it; `/agentic-qa:connect <url>` adds it directly, and `/agentic-qa:sign-out` signs out. In the Claude desktop app, pick these commands from the `/` menu, where they are listed as `/connect` and `/sign-out`. A browser window opens once per installation to sign in.
 
 With several installations saved, tell Claude which one to work on, such as "use staging"; the choice lasts for the conversation.
 
@@ -83,6 +93,7 @@ Uninstalling cannot reach your installations, so sign out first: ask Claude to s
 - Claude Code: `/plugin uninstall agentic-qa@agentic-qa` (and `/plugin marketplace remove agentic-qa`).
 - Claude desktop app plugin: in **Plugins**, open the **⋯** menu next to Agentic QA and choose **Remove**.
 - Only if you installed `agentic-qa.mcpb` as a Desktop extension: remove it from its **⋯** menu in **Plugins** (**Settings > Extensions** in older versions). The plugin itself is never listed under Extensions.
+- Only if you added a custom connector for chats: remove it in **Settings > Connectors**. Signing out of the plugin does not sign the connector out.
 
 Then delete the `~/.agentic-qa` folder; uninstalling leaves it in place.
 
