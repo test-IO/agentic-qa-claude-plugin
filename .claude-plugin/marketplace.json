@@ -12,7 +12,7 @@
       "name": "agentic-qa",
       "displayName": "Agentic QA",
       "source": "./plugins/agentic-qa",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "description": "Connect Claude to any Agentic QA installation by its MCP URL, save several and choose one per conversation",
       "category": "testing",
       "tags": [

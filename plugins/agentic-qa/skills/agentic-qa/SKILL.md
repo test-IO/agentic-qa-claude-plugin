@@ -7,8 +7,6 @@ description: This skill should be used when the user works with Agentic QA from 
 
 The plugin's local MCP server, `agentic-qa-proxy`, connects Claude to Agentic QA installations. Each has its own MCP URL and sign-in; the saved URLs live on this computer. The installation's own tools appear once an installation is signed in. Every one of them requires an `instance` argument naming the saved installation to run on, and every result ends with a line saying which installation it came from. The server's instructions and tool results say what to do next; this skill covers the order.
 
-Agentic QA tools that take no `instance` argument come from a custom connector the user added for chats, not from this plugin: call them as they are, and the rest of this skill does not apply to them.
-
 ## Choosing the installation
 
 Each conversation chooses its own installation, so one conversation can work on production while another works on staging.
